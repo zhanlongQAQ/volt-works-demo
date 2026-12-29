@@ -54,8 +54,10 @@ const BenchSim=(()=>{
   if(!n||offer(p,n)!=='can')return false;
   p.bank-=n.price;p.levels[n.track]++;return true
  }
- const period=p=>times[p.levels[3]],duration=p=>delays[p.levels[0]],pay=p=>Math.round((p.base||3)*prices[p.levels[2]]/3);
- const combo=n=>Math.min(3,Math.floor(n/4));
+ const period=(p,lv=p.levels[3])=>times[lv]+(p.has?.('lithium')?3:0);
+ const duration=(p,lv=p.levels[0])=>delays[lv]/(p.has?.('pack')?1.25:1);
+ const pay=(p,lv=p.levels[2])=>Math.round((p.base||3)*prices[lv]/3)+(p.has?.('cell')?1:0);
+ const combo=(n,p)=>Math.min(3,Math.floor(n/4))*(p?.has?.('space')?2:1);
  function unit(n,x){
   return {n,x,progress:[0,0],sealed:false,miss:false,stamp:0,value:0,tilt:[0,-.044,.035,-.021,.024][n%5]}
  }
@@ -71,7 +73,7 @@ const BenchSim=(()=>{
   if(b.progress[1-k]<1)return 'click';
   b.sealed=true;b.stamp=1;b.qty=s.profile.levels[6]?3:1;
   s.good+=b.qty;s.streak+=b.qty;s.peak=Math.max(s.peak,s.streak);
-  b.value=(pay(s.profile)+combo(s.streak))*b.qty;
+  b.value=(pay(s.profile)+combo(s.streak,s.profile))*b.qty;
   s.cash+=b.value;
   if(s.phase==='ready')s.phase='run';
   return 'paid'

@@ -23,13 +23,21 @@ const BenchTree=(()=>{
  const pos=n=>n?{x:n.x,y:[5,20,37.5,55,72.5,90][n.row]}:{x:50,y:5};
  let selected='t1',getState,api,preview;
  const buttons=new Map();
+ function effect(p,n){
+  switch(n.track){
+   case 0:return Number(S.duration(p,n.level).toFixed(3))+' 秒';
+   case 2:return '每盒 '+short(S.pay(p,n.level))+' 币';
+   case 3:return S.period(p,n.level)+' 秒';
+   default:return n.brief
+  }
+ }
  function renderGraph(p){
   const links=[];
   for(const n of S.nodes){
    const state=S.offer(p,n),b=buttons.get(n.id),pt=pos(n);
-   if(n.track===2)b.querySelector('small').textContent='每盒 '+short(Math.round(p.base*[3,5,8,12][n.level]/3))+' 币';
+   b.querySelector('small').textContent=effect(p,n);
    b.className='tech '+state;b.setAttribute('aria-pressed',String(selected===n.id));
-   b.title=n.title+' · '+n.brief+' · '+(state==='owned'?'已装配':n.price+' 币');
+   b.title=n.title+' · '+effect(p,n)+' · '+(state==='owned'?'已装配':n.price+' 币');
    b.setAttribute('aria-label',b.title);
    b.querySelector('.cost').innerHTML=(state==='locked'?mark.locked:'')+(state==='owned'?mark.owned+' 已装配':n.price+' 币');
    for(const pr of n.need.length?n.need:['']){
@@ -57,10 +65,12 @@ const BenchTree=(()=>{
   build.disabled=!Career.equipped(owner)||p.bank<Career.cost;
   build.textContent=!Career.equipped(owner)?'先装一项升级':p.bank<Career.cost?'建线差 '+Math.ceil(Career.cost-p.bank)+' 币':'建机器人线 · 24 币';
   $('progress').textContent=p.levels.reduce((a,b)=>a+b,0)+' / '+S.nodes.length;
-  $('length').textContent=S.period(p)+' 秒';$('bit').textContent=S.duration(p)+' 秒';$('rate').textContent=short(S.pay(p))+' 币';
+  $('length').textContent=S.period(p)+' 秒';$('bit').textContent=Number(S.duration(p).toFixed(3))+' 秒';$('rate').textContent=short(S.pay(p))+' 币';
   $('branch').textContent=n.name+'  /  '+String(n.level).padStart(2,'0');
-  $('diagram').innerHTML=drawing(n);$('choice').textContent=n.title;$('gain').textContent=n.track===2?'每盒 '+short(Math.round(p.base*[3,5,8,12][n.level]/3))+' 币':n.brief;
-  $('meaning').textContent=n.track===2&&p.base!==3?'提高接线单价。这个车间每盒可赚 '+short(Math.round(p.base*[3,5,8,12][n.level]/3))+' 币。':n.desc;
+  $('diagram').innerHTML=drawing(n);$('choice').textContent=n.title;$('gain').textContent=effect(p,n);
+  $('meaning').textContent=n.track===2?'提高接线单价。这项合同下，每盒可赚 '+short(S.pay(p,n.level))+' 币，另算连击。':
+   n.track===3&&p.has('lithium')?'本级工时 '+S.period(p,n.level)+' 秒，已计入续航电源的 3 秒加成。':
+   n.track===0&&p.has('pack')?'并联驱动已生效，装上这一级批头后单颗用时 '+effect(p,n)+'。':n.desc;
   const parents=n.need.map(id=>S.lookup.get(id));
   $('requires').replaceChildren();
   if(!parents.length)$('requires').textContent='基础分支，开局即可选购';

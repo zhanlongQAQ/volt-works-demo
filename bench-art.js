@@ -403,12 +403,12 @@ function layout(ww,hh){
   shadow(6,5);rect(-bw/2,-42,bw,84,9,'#202d29','#101c1a',3);clean();
   rect(-bw/2+5,-37,bw-10,74,6,null,'#b9985f',1.4);
   for(let x of [-bw/2+16,bw/2-16])bolt(x,0,4.4,x);
-  const fee=BenchSim.pay(state.profile)+BenchSim.combo(state.streak+1);
+  const fee=BenchSim.pay(state.profile)+BenchSim.combo(state.streak+(state.profile.levels[6]?3:1),state.profile);
   const one=state.units.some(b=>b.progress.some(t=>t===1));
   const main=v.tour?'自动演示 ×4':state.profile.levels[4]?(state.feed===null?'长按传送带，自动送到手边':state.profile.levels[6]?'三头并联 · 每次交 3 盒':'持续按住 · 连续装配'):live?(v.notice|| (state.seconds<state.period*.27?'最后几秒，盯紧这盒！':state.streak>=4?'连续交货 · 奖励生效':'传送带开动了')):one?'再拧紧另一颗':'按住螺丝，拧紧两端';
   text(main,0,-13,small?25:26,'#ffdfa0','center',850,font,bw-53);
   const target=!era&&!state.profile.levels[3]&&state.profile.bank<9;
-  const sub=live?(target?(state.profile.bank+state.cash>=9?'收工可升到 15 秒  ·  继续赚':'再赚 '+Math.ceil(9-state.profile.bank-state.cash)+' 币  ·  解锁 15 秒'):'每盒 +'+short(fee)+' 币   ·   漏件 '+state.missed+' 盒'):'首盒不计时  ·  每盒 +'+short(fee)+' 币';
+  const sub=live?(target?(state.profile.bank+state.cash>=9?'收工可升到 '+BenchSim.period(state.profile,1)+' 秒  ·  继续赚':'再赚 '+Math.ceil(9-state.profile.bank-state.cash)+' 币  ·  解锁 '+BenchSim.period(state.profile,1)+' 秒'):'每盒 +'+short(fee)+' 币   ·   漏件 '+state.missed+' 盒'):'首盒不计时  ·  每盒 +'+short(fee)+' 币';
   text(sub,0,17,small?20:18,'#c8e5ce','center',650,font,bw-44);
   end();
   if(small&&L.low>338){

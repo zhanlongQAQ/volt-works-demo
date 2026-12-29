@@ -9,6 +9,7 @@ const Career=((W,B)=>{
   Object.defineProperties(p,{
    bank:{configurable:true,enumerable:false,get:()=>s.money,set:v=>{s.money=v}},
    muted:{configurable:true,enumerable:false,get:()=>s.muted,set:v=>{s.muted=v}},
+   has:{value:id=>s.discoveries?.includes(id)===true},
    base:{get:()=>{const v=W.stats(s);return v.unit*v.qty}},
    settle:{value:shift=>{
     const {qty}=W.stats(s);

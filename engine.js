@@ -27,11 +27,21 @@ const eras=[
  shop:['签订星际合约','加速可靠性测试','扩建轨道船坞'],old:'轨道能源港',story:'无人舰队将驶向阳光微弱的深空。最后一张大单，需要五万组能工作数十年的电源。',
  fact:'本章的年份、产量和舰队属于科幻设定。现实中，1977 年发射的旅行者 1 号已使用放射性同位素热电发电机（RTG）。',note:'科幻篇 · 航天史料见 NASA'}
 ];
+// 每个年代有一道发现。奖励按主题读取，重复实验不会叠加。
+const lessons=[
+ ['cell','电话铃','电话铃怎么还不响？','低阻接点','接线每盒多赚 1 币','电极与闭合回路'],
+ ['radio','收音机','翻一节，为什么差了 3 伏？','远程接单','订单到达速度 +20%','串联与极性'],
+ ['silver','腕表','有电压，秒针怎么不走？','精密装配','机器人装配速度 +15%','锌与氧化银'],
+ ['lithium','摄像机','用完的电，怎么充回来？','续航电源','每班延长 3 秒','锂离子往返'],
+ ['pack','模型车','同样四枚电芯，电压能变吗？','并联驱动','手动批头转速 +25%','电压、容量与能量'],
+ ['space','探测器','没有阳光，能发电吗？','余热回收','接线连击加薪翻倍','温差发电']
+].map(([id,device,title,tech,bonus,theme],i)=>({id,device,title,tech,bonus,theme,i,year:eras[i].year}));
+const lesson=id=>lessons.find(l=>l.id===id);
 const baseProfit=e=>e.sell-e.cost;
 const fresh=()=>({i:0,money:0,profit:0,auto:false,plants:[],levels:[0,0,0],queue:1,arrival:0,work:0,lot:0,
  count:0,batches:0,time:0,last:0,finished:false,muted:false,discoveries:[]});
 function discover(s,topic){
- if(!['silver','radio'].includes(topic))return false;
+ if(!lesson(topic))return false;
  if(!s.discoveries)s.discoveries=[];
  if(s.discoveries.includes(topic))return false;
  s.discoveries.push(topic);
@@ -132,13 +142,13 @@ function advance(s){
 function valid(s){
  const i=s?.i;
  if(s?.line!==undefined&&s.line!=='hand'&&!(s.line==='auto'&&s.auto))return false;
- if(s?.discoveries!=null&&(!Array.isArray(s.discoveries)||s.discoveries.some(k=>!['silver','radio'].includes(k))))return false;
+ if(s?.discoveries!=null&&(!Array.isArray(s.discoveries)||s.discoveries.some(k=>!lesson(k))||new Set(s.discoveries).size!==s.discoveries.length))return false;
  if(!Number.isInteger(i)||!eras[i]||!Array.isArray(s.plants)||s.plants.length!==i||!s.plants.every(p=>p&&Number.isFinite(p.rate)&&p.rate>0&&Number.isInteger(p.units)&&p.units>0))return false;
  if(!Array.isArray(s.levels)||s.levels.length!==3||!s.levels.every((v,k)=>Number.isInteger(v)&&v>=0&&v<=[6,6,3][k]))return false;
  return ['money','profit','arrival','work','queue','count','batches','last','time','lot'].every(k=>Number.isFinite(s[k])&&s[k]>=0)
  &&s.arrival<1&&s.work<1&&s.queue<=5&&Number.isInteger(s.queue)&&(!s.lot||eras[i].lots.includes(s.lot))
  &&['finished','muted','auto'].every(k=>typeof s[k]==='boolean')&&(!s.finished||i===eras.length-1);
 }
-return {eras,hand,mode,station,operate,fresh,stats,step,act,buy,advance,valid,discover};
+return {eras,lessons,lesson,hand,mode,station,operate,fresh,stats,step,act,buy,advance,valid,discover};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=Works;

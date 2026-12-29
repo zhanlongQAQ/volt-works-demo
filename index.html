@@ -11,13 +11,14 @@
 <link rel="stylesheet" href="./museum.css">
 <link rel="stylesheet" href="./factory3d.css">
 <link rel="stylesheet" href="./career.css">
+<link rel="stylesheet" href="./research.css">
 </head>
 <body data-room="factory">
 <div id="museumNav">
  <button data-room="factory" id="homeBtn">厂区总览</button>
  <span id="crumb">／　1896 年</span>
  <a id="previewLink" href="./quick.html">快速试玩</a>
- <button id="fieldbook">研发室　0/2</button>
+ <button id="fieldbook">研发室　0/6</button>
 </div>
 <div id="bay" hidden>
 <nav id="rail" aria-label="接线工位">
@@ -105,6 +106,26 @@
 </div>
 <div id="lab" hidden></div>
 <div id="radioLab" hidden></div>
+<section id="science" hidden>
+ <header><div><small id="expEra"></small><h1 id="expName"></h1></div><button id="restartExp">↻ 重做</button></header>
+ <div class="expGrid">
+  <section class="instrument">
+   <div id="expDisplay"></div>
+   <div id="readouts"></div>
+   <div id="controls"></div>
+  </section>
+  <aside>
+   <div class="expSheet">
+    <div id="expProgress"></div>
+    <h2 id="expTask"></h2><p id="expNote" aria-live="polite"></p>
+    <div id="expWhy"><b>为什么能发电？</b><p id="expFact"></p></div>
+   </div>
+   <div id="reward"><small id="bonusState"></small><b id="bonusName"></b><span id="bonusEffect"></span></div>
+   <button id="nextExp">下一个实验 →</button>
+  </aside>
+ </div>
+ <p class="safeLab">仅操作屏幕里的模型。请勿拆解、反接或改装真实电池。动画速度、数量和比例均为示意。</p>
+</section>
 <div id="plant">
 <header>
  <div class="brand"><svg viewBox="0 0 52 52" width="48" height="48" aria-hidden="true"><rect width="52" height="52" rx="13" fill="#f5b54e"/><rect x="11" y="16" width="27" height="20" rx="4" fill="none" stroke="#213c3a" stroke-width="3"/><path d="M42 22v8" stroke="#213c3a" stroke-width="4" stroke-linecap="round"/><path d="M29 7L15 28h9l-3 17 15-22h-9Z" stroke="#f5b54e" stroke-width="2" fill="#213c3a"/></svg>
@@ -146,6 +167,7 @@
     <div class="introText"><small id="benchCaption">01　手动接线</small><h2 id="jobLabel">接线工位</h2><p id="jobValue"></p></div>
     <div class="workActions"><button id="benchLink">进入工位 →</button><button id="upLink">工位升级树</button></div>
    </div>
+   <button id="research"><b id="currentExp"></b><span id="currentGift"></span><i>去实验 →</i></button>
    <div id="construction">
     <div class="buildText"><small>02　机器人产线</small><h2>开出第二条线</h2><p>你继续拧螺丝，机器人同时接单、装配、交货。</p></div>
     <div id="buildMeter"><span id="goalTool"></span><span id="goalCash"></span><div class="track"><div id="cashbar"></div></div></div>
@@ -182,24 +204,23 @@
  </section>
  </div>
  </div>
- <footer><span id="saveText">进度自动保存在此浏览器</span><span>试玩版 0.6　·　金额、客户与产能均为游戏设定</span></footer>
+ <footer><span id="saveText">进度自动保存在此浏览器</span><span>试玩版 0.7　·　金额、客户与产能均为游戏设定</span></footer>
 </main>
 <dialog id="dialog"><div class="line"><h2 id="heading"></h2><button id="close" aria-label="关闭">×</button></div><div id="body"></div><div id="options"></div></dialog>
 </div>
 <div id="museumNotice" role="status" hidden></div>
 <dialog id="book"><button id="bookClose" aria-label="关闭研发室">×</button>
- <h2>发现手册</h2><p>动手完成实验，给整条生产线解锁奖励。先探索哪一年都可以。</p>
- <button class="mission" data-room="silver"><b>1975　腕表为什么会走？</b><span>机器人装配速度 +15%</span></button>
- <button class="mission" data-room="radio"><b>1954　反装一节，少了几伏？</b><span>订单到达速度 +20%</span></button>
+ <h2>电池研发室</h2><p id="bookSummary"></p>
+ <div id="experiments"></div>
  <details><summary>模型说明与资料</summary>
  <p>这里的锌 / 氧化银一次性纽扣电池标称 1.55 V。两个电极接受电子的倾向不同。锌失去电子，氧化银中的银离子得到电子，整体反应能释放能量。</p>
  <p>电压表示每单位电荷可转移的能量。1.55 V 表示理想情况下，每库仑电荷可以传递 1.55 焦耳能量。实际电压还会随负载、电量和温度改变。</p>
  <p>导线中的亮点和电池内部的离子只示意净移动方向。电池按功能分层放大，播放速度与尺寸均不按实物比例。只在游戏里实验，切勿拆解或反接真电池。</p>
- <p>资料来自氧化银电池技术手册、IEEE Spectrum 的早期晶体管收音机史料，以及 OpenStax 的电化学与电路教材。经营奖励是游戏规则。</p>
+ <p>碳锌电池和锂离子电池参考 OpenStax 与美国能源部资料。串并联模型使用四枚相同的理想电芯。2088 年为科幻设定，热电效应参考 NASA 资料。</p><p>其他资料来自氧化银电池技术手册、IEEE Spectrum 的早期晶体管收音机史料，以及 OpenStax 的电化学与电路教材。经营奖励是游戏规则。</p>
  </details>
 </dialog>
 <script src="./engine.js"></script><script src="./bench-logic.js"></script><script src="./career.js"></script><script src="./art.js"></script><script src="./main.js"></script>
-<script src="./vendor/three.min.js"></script><script src="./factory3d.js"></script><script src="./bench-art.js"></script><script src="./tree.js"></script><script src="./bench.js"></script><script src="./museum.js"></script>
-<script src="./silver.js"></script><script src="./radio.js"></script>
+<script src="./vendor/three.min.js"></script><script src="./factory3d.js"></script><script src="./bench-art.js"></script><script src="./tree.js"></script><script src="./bench.js"></script>
+<script src="./silver.js"></script><script src="./radio.js"></script><script src="./research.js"></script><script src="./museum.js"></script>
 </body>
 </html>

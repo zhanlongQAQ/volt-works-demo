@@ -1,11 +1,24 @@
 'use strict';
 (()=>{
  const book=$('book'),toast=$('museumNotice');
- const topics=['silver','radio'];
+ const topics=Works.lessons.map(l=>l.id);
+ for(const l of Works.lessons){
+  const b=document.createElement('button');
+  b.className='mission';b.dataset.room=l.id;
+  b.innerHTML='<div class="yearTag">'+l.year+'</div><div><b>'+l.device+'　·　'+l.theme+'</b><span>'+l.tech+'　'+l.bonus+'</span></div><i></i>';
+  $('experiments').append(b)
+ }
  let timer;
  function update(){
   const list=s.discoveries||[];
-  put('fieldbook','研发室　'+list.length+'/2');
+  const progress=list.length+'/'+topics.length;
+  put('fieldbook','研发室　'+progress);
+  put('bookSummary',(previewFactory?'试玩 · 不存档　':'')+'已启用 '+progress+' 项升级。可以任选年代，完成后自动生效。');
+  for(const b of $('experiments').children){
+   const current=b.dataset.room===topics[s.i];
+   b.classList.toggle('recommended',current);
+   b.querySelector('i').textContent=list.includes(b.dataset.room)?'✓ 已启用':current?'本年代 →':'去实验 →'
+  }
   for(const b of document.querySelectorAll('button[data-room]'))b.classList.toggle('found',list.includes(b.dataset.room));
  }
  function show(name,tree=false,quickStart=false){
@@ -17,9 +30,10 @@
   $('benchCSS').media=$('treeCSS').media=work?'all':'not all';
   document.body.dataset.room=name;
   $('bay').hidden=!work;$('plant').hidden=!home;
-  $('lab').hidden=name!=='silver';$('radioLab').hidden=name!=='radio';
+  $('lab').hidden=name!=='silver'||!!$('lab').dataset.flat;$('radioLab').hidden=name!=='radio';
+  Science.switchTo(name);
   put('homeBtn',home?'厂区总览':'← 返回厂区');
-  put('crumb',home?'厂区总览':name==='silver'?'／　研发室　／　腕表':'／　研发室　／　收音机');
+  put('crumb',home?'厂区总览':'／　研发室　／　'+(Works.lesson(name)?.device||'接线'));
   $('previewLink').hidden=!home;
   if(home)draw();
   if(work)Bay.enter(tree,quickStart);
@@ -41,11 +55,12 @@
  }
  window.leaveWork=()=>openRoom('factory');
  window.openRoom=openRoom;
+ $('research').onclick=()=>openRoom(topics[s.i]);
  $('benchLink').onclick=()=>openRoom('bench');
  $('upLink').onclick=()=>openRoom('bench',true);
  window.addEventListener('popstate',e=>{
   const room=e.state?.room;
-  show(['bench','silver','radio'].includes(room)?room:'factory')
+  show(['bench',...topics].includes(room)?room:'factory')
  });
  window.voltMute=()=>s.muted;
  for(const b of document.querySelectorAll('button[data-room]'))b.addEventListener('click',()=>openRoom(b.dataset.room));
@@ -57,7 +72,8 @@
  window.addEventListener('discovery',e=>{
   if(!topics.includes(e.detail)||!Works.discover(s,e.detail))return;
   update();save();
-  toast.textContent=e.detail==='silver'?'发现电极反应　·　机器人装配速度 +15%':'发现串联规律　·　工厂来单速度 +20%';
+  const l=Works.lesson(e.detail);
+  toast.textContent='✓ 已启用'+l.tech+'　·　'+l.bonus;
   toast.hidden=false;
   clearTimeout(timer);
   timer=setTimeout(()=>toast.hidden=true,4400);
@@ -66,11 +82,12 @@
  const params=new URLSearchParams(location.search);
  const direct=params.has('work')&&location.hash!=='#home';
  const name=location.hash.slice(1);
- const first=['silver','radio','bench'].includes(name)?name:direct?'bench':'factory';
+ const first=['bench',...topics].includes(name)?name:direct?'bench':'factory';
  if(history.state?.room!==first)try{
   history.replaceState({room:'factory'},'','#home');
   if(first!=='factory')history.pushState({room:first,child:true},'','#'+first)
  }catch{}
  if(first==='bench'&&!s.finished)show('bench',false,direct&&previewFactory);
  else show(first==='bench'?'factory':first);
+ if(name==='research')$('fieldbook').click();
 })();

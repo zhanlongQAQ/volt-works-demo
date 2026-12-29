@@ -293,7 +293,7 @@
   $('pauseHeading').textContent='工位已暂停';
   $('note').textContent=preview?'快速试玩，不会覆盖正式进度。':!blocked?'返回厂区会自动结算。机器人交货即时入账。':'此浏览器限制存储，进度仅在本页有效。';
   $('resume').textContent='继续操作';
-  $('content').innerHTML='<p>按住螺丝约 <b>'+S.duration(profile)+' 秒</b>，看到绿勾就移到另一颗。两端都拧好，每盒赚 <b>'+short(S.pay(profile))+' 币</b>。每连交 4 盒加 1 币，最多加 3 币。</p>'+
+  $('content').innerHTML='<p>按住螺丝约 <b>'+Number(S.duration(profile).toFixed(3))+' 秒</b>，看到绿勾就移到另一颗。两端都拧好，每盒赚 <b>'+short(S.pay(profile))+' 币</b>。每连交 4 盒加 '+S.combo(4,profile)+' 币，最多加 '+S.combo(12,profile)+' 币。</p>'+
    '<p>'+(profile.levels[4]?'长按传送带或空格连续送件，松开停止送件。':'首盒不计时。')+'每班 '+session.period+' 秒，可以提前收工。工钱能用来升级工具、延长工时。</p>'+
    '<p>用方向键选螺丝，按住空格拧紧，按 P 暂停。</p>'+
    '<small>'+eras[s.i].year+' 年 · '+eras[s.i].cell+'。接线和检测为游戏示意。机器人每交一批也会帮你加一次连击。</small>';

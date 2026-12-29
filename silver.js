@@ -45,7 +45,7 @@ let tt;const toast=s=>{const e=$('.toast');e.textContent=s;e.classList.add('on')
 const say=h=>msg.innerHTML=h;
 $('.dp').onclick=()=>deep.classList.add('on');$('.cl').onclick=()=>deep.classList.remove('on');deep.onclick=e=>{if(e.target===deep)deep.classList.remove('on')};
 let R=null;try{const c=document.createElement('canvas');if(T&&(c.getContext('webgl2')||c.getContext('webgl')))R=new T.WebGLRenderer({antialias:true})}catch(e){R=null}
-if(!R){$('.card').style.display=$('.steps').style.display='none';const d=document.createElement('div');d.className='nogl';d.innerHTML='你的浏览器暂时无法开启 3D（WebGL）。<br>试试更新浏览器或打开硬件加速。<br>右上角“去工厂”仍然可以使用。';root.insertBefore(d,$('.fac'));return}
+if(!R){lab.dataset.flat='1';$('.card').style.display=$('.steps').style.display='none';const d=document.createElement('div');d.className='nogl';d.innerHTML='你的浏览器暂时无法开启 3D（WebGL）。<br>试试更新浏览器或打开硬件加速。<br>右上角“去工厂”仍然可以使用。';root.insertBefore(d,$('.fac'));return}
 R.setPixelRatio(M.min(devicePixelRatio,2));R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.1;
 const cv=R.domElement;cv.tabIndex=0;cv.setAttribute('aria-label','3D 电池实验台');root.insertBefore(cv,root.firstChild);
 const S=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.1,200),V=(x,y,z)=>new T.Vector3(x,y,z),cl=(v,a,b)=>M.max(a,M.min(b,v));

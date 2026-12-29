@@ -1,0 +1,119 @@
+#dispatch #research{display:flex;align-items:center;gap:15px;border:1px solid #8fb2a1;background:#e3efdf;color:#245045;text-align:left;white-space:normal;padding:13px 20px;box-shadow:0 2px #abc2af}
+#research b{font-size:16px}#research span{font-size:13px;font-weight:600;color:#526553}
+#dispatch #research i{margin-left:auto;white-space:nowrap;font-style:normal;font-size:14px;color:#1b6958}
+#dispatch #research.learned{background:#d3efe4}
+#book{width:min(600px,94vw);max-height:94dvh;border-radius:17px;padding:22px}
+#book #bookSummary{font-size:14px;margin:6px 0 17px}
+#book #bookClose{line-height:1.5}
+#experiments{display:grid;gap:8px}
+#book #experiments button{display:flex;align-items:center;gap:16px;margin:0;padding:11px 15px}
+#book .yearTag{font:800 19px Consolas,monospace;color:#86dfc1}
+#book .mission i{margin-left:auto;flex:none;font-size:12px;font-weight:750;color:#d9e4d7;font-style:normal}
+#book .mission.recommended{border-color:#e3ad53;background:#244544}
+#book .mission.found i,#book .mission.found span{color:#92f4c7}
+#book .mission.found b:before{display:none}
+#book #experiments button:hover{background:#245559}
+#book .mission span{line-height:1.5;font-size:13px}
+#science[hidden]{display:none}
+#science,#science *{box-sizing:border-box}
+#science{width:min(1160px,96vw);margin:0 auto;padding:28px 14px 32px;color:#f1ebd4;font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+#science h1,#science h2,#science p{margin:0}
+#science h1{font-size:clamp(22px,2.35vw,30px);letter-spacing:.03em;color:#fff2cd}
+#science header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:20px}
+#science header small{display:block;font-size:14px;letter-spacing:.055em;color:#8ddbc5;margin-bottom:5px;font-weight:750}
+#science button{font:inherit;border:1px solid #57877d;background:#1d4543;color:#fff9e0;border-radius:10px;font-weight:750;cursor:pointer;min-height:43px;touch-action:manipulation;padding:9px 16px;white-space:nowrap}
+#science button:focus-visible,#science input:focus-visible{outline:3px solid #ffa650;outline-offset:4px}
+#science button:hover{filter:brightness(1.1)}
+#science button:active{transform:translateY(2px)}
+#science .expGrid{display:grid;grid-template-columns:minmax(0,1.92fr) minmax(285px,1fr);gap:20px;align-items:stretch}
+.instrument{display:flex;flex-direction:column;background:linear-gradient(#254847,#153532);border:2px solid #527871;border-radius:20px;box-shadow:0 6px #031114,inset 0 2px #74908a;overflow:hidden}
+#expDisplay{flex:1;display:flex;align-items:center;border-radius:13px;margin:11px;border:2px solid #091b1e;background:linear-gradient(#86decd0b 1px,transparent 1px),linear-gradient(90deg,#86decd0b 1px,transparent 1px),radial-gradient(ellipse at center,#1e4444,#0b242a);background-size:24px 24px,24px 24px,cover;box-shadow:inset 0 3px 9px #061718}
+#expDisplay svg{display:block;width:100%;user-select:none;max-height:51vh}
+#readouts{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;background:#0d2526;border-block:1px solid #557671;padding:10px 5px;font-size:13px;color:#b3cfcc}
+#readouts>div+div{border-left:1px solid #597074}
+#readouts strong{display:block;color:#ffdb7d;font-size:clamp(16px,1.65vw,22px);font-weight:800;font-variant-numeric:tabular-nums}
+#controls{display:flex;align-items:center;gap:12px;padding:17px 19px 21px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#science #controls button{flex:1;background:linear-gradient(#ffda80,#efa845);border:1px solid #fed99e;color:#37280f;box-shadow:0 4px #a66526;touch-action:none;min-height:49px}
+#science #controls button[aria-pressed=true],#science #controls button:active{background:#7eedbf;box-shadow:0 3px #3f8669;border-color:#81e2be}
+#controls label{flex:2.2;display:grid;font-size:14px;font-weight:650;gap:2px}
+#controls input{width:100%;height:24px;margin:0;accent-color:#7fefcb;cursor:grab;touch-action:none}
+#science aside{display:flex;flex-direction:column;gap:14px}
+.expSheet{background:repeating-linear-gradient(#61482408 0 1px,transparent 1px 26px),#f7edcf;color:#1e3d39;flex:1;border-radius:16px;padding:22px;box-shadow:0 4px #c3a875}
+#expProgress{font-size:14px;font-weight:800;color:#96411d;letter-spacing:.06em}
+#science h2{font-size:21px;line-height:1.4;margin:9px 0}
+#science p{line-height:1.75;font-size:15px}
+#expWhy{border-top:1px dashed #af9464;padding-top:15px;margin-top:18px}
+#expWhy b{color:#186052}
+#science #expFact{margin-top:5px;font-size:14px}
+#reward{padding:15px 19px;border-radius:13px;border:1px solid #897245;background:#322f22;color:#ffda81;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 12px}
+#reward.won{color:#83f7c2;background:#113c34;border-color:#57a986}
+#reward small{grid-column:1/-1;font-size:13px;color:#e4e5ce}
+#reward span{font-size:14px;color:#ffefc2}
+#science #nextExp{background:#196952;box-shadow:0 4px #0e392f}
+#science .safeLab{font-size:12px;color:#91afaf;margin-top:20px;text-align:center}
+@media(max-width:840px){
+ #science{width:min(680px,100%);padding:14px 12px 22px}
+ #science header{margin-bottom:12px}#science header small{font-size:12px}
+ #science .expGrid{grid-template-columns:1fr;gap:15px}
+ #science h1{font-size:22px}
+ #science #restartExp{min-height:39px;font-size:13px;padding:6px 11px}
+ #science aside{gap:10px}
+ .expSheet{padding:16px 18px;box-shadow:0 3px #c3a875}
+ #expProgress{font-size:12px}#science h2{font-size:18px;margin:3px 0}
+ #science #expNote,#science #expFact{font-size:14px;line-height:1.55}
+ #expWhy{margin-top:10px;padding-top:9px;font-size:14px}
+ #expDisplay{margin:6px}#expDisplay svg{max-height:none}
+ #controls{padding:12px 11px 15px;gap:9px}
+ #science #controls button{min-height:44px;font-size:14px;padding:7px 6px}
+ #controls label{font-size:12px}
+ #readouts{padding:6px 0;font-size:11px}
+ #readouts strong{font-size:15px}
+ #reward{padding:10px 15px}
+ #science .safeLab{margin-top:11px}
+}
+@media(max-width:680px){
+ #dispatch #research{display:grid;grid-template-columns:1fr auto;padding:9px 11px;gap:3px}
+ #dispatch #research b{font-size:13px}#dispatch #research span{font-size:12px}
+ #dispatch #research i{grid-area:1 / 2 / 3 / 3;font-size:12px}
+ #book{padding:14px}#book h2{font-size:20px}
+ #book #experiments button{gap:10px;padding:11px 8px}
+ #book #bookSummary{font-size:12px;margin:6px 0 11px}
+ #book .yearTag{font-size:15px}#book .mission b{font-size:14px}
+ #book .mission span,#book .mission i{font-size:11px}
+ #book .mission div{line-height:1.4}
+}
+@media(max-width:375px){
+ #science h1{font-size:18px}#science header small{font-size:11px}#reward span{font-size:12px}
+ #book #experiments button{gap:6px;padding:9px 6px}
+ #book .yearTag{font-size:13px}#book .mission b{font-size:13px}
+}
+@media(orientation:landscape) and (max-height:515px) and (min-width:560px){
+ #science{width:100%;padding:6px 10px}
+ #science .expGrid{grid-template-columns:1.5fr 1fr;gap:11px;align-items:start}
+ #science header{margin-bottom:4px}#science header small{display:none}#science h1{font-size:18px}
+ #science #restartExp{min-height:30px;padding-block:2px}
+ #expDisplay svg{max-height:51vh}
+ #controls{padding:6px 8px 9px}#science #controls button{font-size:12px;min-height:31px;padding:4px}
+ #readouts{padding:2px}#readouts strong{font-size:13px}
+ .expSheet{padding:10px 12px}#science h2{font-size:15px}
+ #science #expNote,#science #expFact{font-size:12px}
+}
+body:is([data-room="cell"],[data-room="space"]) #expDisplay{touch-action:none;cursor:grab}
+body:is([data-room="cell"],[data-room="space"]) #expDisplay:active{cursor:grabbing}
+body[data-room="cell"] #expDisplay svg,body[data-room="space"] #expDisplay svg{pointer-events:none}
+#science #controls button:focus:not(:focus-visible){outline:none}
+#museumNotice{pointer-events:none}
+@media(min-width:841px) and (max-height:810px){
+ #science{padding-block:14px}#science header{margin-bottom:12px}
+ #expDisplay svg{max-height:45vh}
+ #science .expSheet{padding:17px}
+ #science #expWhy{margin-top:10px;padding-top:10px}
+ #science aside{gap:10px}
+}
+body[data-room="space"] #expDisplay{background:radial-gradient(ellipse at 78% 92%,#345474 0%,#162943 28%,#0b182f 70%)}
+body[data-room="lithium"] #expDisplay{background:linear-gradient(#7ac9ed0c 1px,transparent 1px),linear-gradient(90deg,#7ac9ed0c 1px,transparent 1px),radial-gradient(ellipse,#223f54,#0d2234);background-size:24px 24px,24px 24px,cover}
+@keyframes beaconPulse{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.66);opacity:0}}
+@media(prefers-reduced-motion:no-preference){.beaconRing{transform-origin:300px 65px;animation:beaconPulse 1.45s ease-out infinite}}
+#readouts strong{font-family:Consolas,"Microsoft YaHei",system-ui,sans-serif;letter-spacing:-.02em}
+
+

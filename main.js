@@ -52,11 +52,14 @@ function buildLine(){
 $('build').onclick=()=>{if(buildLine())$('floor').scrollIntoView({block:'start'})};
 function dispatch(){
  const {bench:p,floor,handBoxes}=s.career,v=stats(s);
+ const l=Works.lessons[s.i],won=s.discoveries?.includes(l.id);
+ put('currentExp',l.year+' 实验　'+l.title);put('currentGift',(won?'✓ 已启用　':'解锁　')+l.tech+' · '+l.bonus);
+ $('research').classList.toggle('learned',!!won);
  $('construction').hidden=floor;$('floor').hidden=!floor;
  put('crumb','／　'+v.e.year+' 年　·　'+(floor?v.e.place:'接线作坊'));
  put('benchCaption','01　'+(p.levels[4]?'长按连装':'手动接线')+'　·　第 '+p.day+' 班');
  put('jobLabel',floor?v.e.device+'接线台':handBoxes?'街角接线台':'第一份订单 · 电话局');
- put('jobValue',!handBoxes&&!floor?'按住两颗螺丝，装完首盒再计时。每盒赚 3 币。':
+ put('jobValue',!handBoxes&&!floor?'按住两颗螺丝，首盒之后计时 '+BenchSim.period(p)+' 秒。每盒赚 '+BenchSim.pay(p)+' 币。':
   '每班 '+BenchSim.period(p)+' 秒　·　每盒 '+short(BenchSim.pay(p))+' 币　·　累计 '+short(handBoxes)+' 盒');
  put('benchLink',s.finished?'查看结算 →':p.levels[4]?'长按开工 →':handBoxes?'继续接线 →':'开始接线 →');
  put('upLink','升级树　'+p.levels.reduce((a,b)=>a+b,0)+'/16');
@@ -155,7 +158,7 @@ function dialog(title,body,buttons=[]){
 }
 function historyCard(i){
  const e=eras[i];
- dialog(e.year+' · '+e.place,'<p><b>'+e.cell+' → '+e.device+'</b></p><p>'+e.story+'</p><p>'+e.fact+'</p><small>'+e.note+'</small><p>游戏定价每'+e.unit+' '+fmt(e.sell)+' 币，扣除成本赚 '+fmt(e.sell-e.cost)+' 币。每批从 '+fmt(e.lots[0])+' 增至 '+fmt(e.lots[3])+' '+e.unit+'。</p><small>订单、价格、利润和产量为虚构数值。年份代表应用节点。</small>',[...(i<3?[[i===2?'去腕表实验':'去收音机实验',()=>window.openRoom(i===2?'silver':'radio')]]:[]),['知道了',()=>modal.close()]])
+ dialog(e.year+' · '+e.place,'<p><b>'+e.cell+' → '+e.device+'</b></p><p>'+e.story+'</p><p>'+e.fact+'</p><small>'+e.note+'</small><p>游戏定价每'+e.unit+' '+fmt(e.sell)+' 币，扣除成本赚 '+fmt(e.sell-e.cost)+' 币。每批从 '+fmt(e.lots[0])+' 增至 '+fmt(e.lots[3])+' '+e.unit+'。</p><small>订单、价格、利润和产量为虚构数值。年份代表应用节点。</small>',[['去做'+Works.lessons[i].device+'实验',()=>window.openRoom(Works.lessons[i].id)],['知道了',()=>modal.close()]])
 }
 const row=(name,value)=>'<div class="line ledger-line"><span>'+name+'</span><b>'+value+'</b></div>';
 function ledger(){
