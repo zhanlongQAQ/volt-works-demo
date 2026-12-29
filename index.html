@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>百年电池厂 · 3D 生产线</title>
+<link id="plantCSS" rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./museum.css">
+<link rel="stylesheet" href="./factory3d.css">
+</head>
+<body data-room="factory">
+<div id="museumNav">
+ <strong>百年电池厂</strong>
+ <div role="group" aria-label="切换实验和生产">
+  <button data-room="factory" aria-pressed="true">经营工厂</button>
+  <a id="benchLink" href="./bench.html" title="10 秒开局，升级可延时至 45 秒，单独记账">接线工位</a>
+  <button data-room="silver" aria-pressed="false">腕表实验</button>
+  <button data-room="radio" aria-pressed="false">收音机实验</button>
+ </div>
+ <button id="fieldbook">发现 0/2</button>
+</div>
+<div id="lab" hidden></div>
+<div id="radioLab" hidden></div>
+<div id="plant">
+<header>
+ <div class="brand"><svg viewBox="0 0 52 52" width="48" height="48" aria-hidden="true"><rect width="52" height="52" rx="13" fill="#f5b54e"/><rect x="11" y="16" width="27" height="20" rx="4" fill="none" stroke="#213c3a" stroke-width="3"/><path d="M42 22v8" stroke="#213c3a" stroke-width="4" stroke-linecap="round"/><path d="M29 7L15 28h9l-3 17 15-22h-9Z" stroke="#f5b54e" stroke-width="2" fill="#213c3a"/></svg>
+ <div><h1>百年电池厂</h1><small>VOLT WORKS　/　3D</small></div></div>
+ <div class="wallet"><small>可用资金 · 币</small><strong id="money">0</strong></div>
+ <button id="ledger">厂史簿</button><button id="settings">设置</button>
+</header>
+<main>
+ <div class="previewBar"><span id="previewText">接线工位 · 10 秒开局</span><a id="previewLink" href="./quick.html">快速试玩升级树 →</a></div>
+ <nav id="timeline" aria-label="查看各年代的电池和用途"></nav>
+ <div class="grid">
+ <section class="work">
+  <div class="view"><div id="image"></div><div id="ticket"></div><div id="float"></div></div>
+  <div class="order">
+   <div class="line"><div><small id="buyer"></small><h2 id="product"></h2></div><button id="history">年代故事 ↗</button></div>
+   <div class="receipt"><span id="sell"></span><span id="cost"></span><b id="unit"></b></div>
+   <div class="progress"><div class="line"><b>新订单</b><span id="arrival"></span></div><div class="track"><div id="orderBar"></div></div></div>
+   <div class="progress"><div class="line"><b>装配台</b><span id="assembly"></span></div><div class="track"><div id="workBar"></div></div></div>
+   <button id="action"></button>
+   <div class="line status"><span id="last"></span><span id="combo"></span></div>
+  </div>
+ </section>
+ <section class="manage">
+  <div class="goal">
+   <div class="line"><small id="goalName"></small><b id="target"></b></div>
+   <div class="track"><div id="goalBar"></div></div>
+   <button id="next"></button>
+  </div>
+  <div class="shop">
+   <div class="line"><h2>经营升级</h2><small id="income"></small></div>
+   <p id="hint"></p>
+   <div id="upgrades"></div>
+   <div class="line foot"><span id="past"></span><button id="log">查看账本 →</button></div>
+  </div>
+ </section>
+ </div>
+ <footer><span id="saveText">进度自动保存在此浏览器</span><span>试玩版 0.5　·　金额、客户与产能均为游戏设定</span></footer>
+</main>
+<dialog id="dialog"><div class="line"><h2 id="heading"></h2><button id="close" aria-label="关闭">×</button></div><div id="body"></div><div id="options"></div></dialog>
+</div>
+<div id="museumNotice" role="status" hidden></div>
+<dialog id="book"><button id="bookClose" aria-label="关闭发现手册">×</button>
+ <h2>发现手册</h2><p>动手完成实验，给整条生产线解锁奖励。先探索哪一年都可以。</p>
+ <button class="mission" data-room="silver"><b>1975　腕表为什么会走？</b><span>自动开工 · 装配速度 +15%</span></button>
+ <button class="mission" data-room="radio"><b>1954　反装一节，少了几伏？</b><span>订单到达速度 +20%</span></button>
+ <details><summary>模型说明与资料</summary>
+ <p>这里的锌 / 氧化银一次性纽扣电池标称 1.55 V。两个电极接受电子的倾向不同。锌失去电子，氧化银中的银离子得到电子，整体反应能释放能量。</p>
+ <p>电压表示每单位电荷可转移的能量。1.55 V 表示理想情况下，每库仑电荷可以传递 1.55 焦耳能量。实际电压还会随负载、电量和温度改变。</p>
+ <p>导线中的亮点和电池内部的离子只示意净移动方向。电池按功能分层放大，播放速度与尺寸均不按实物比例。只在游戏里实验，切勿拆解或反接真电池。</p>
+ <p>资料来自氧化银电池技术手册、IEEE Spectrum 的早期晶体管收音机史料，以及 OpenStax 的电化学与电路教材。经营奖励是游戏规则。</p>
+ </details>
+</dialog>
+<script src="./engine.js"></script><script src="./art.js"></script><script src="./main.js"></script>
+<script src="./vendor/three.min.js"></script><script src="./factory3d.js"></script><script src="./museum.js"></script>
+<script src="./silver.js"></script><script src="./radio.js"></script>
+</body>
+</html>

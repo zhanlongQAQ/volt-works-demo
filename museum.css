@@ -1,0 +1,78 @@
+body{margin:0}
+body:not([data-room="factory"]){background:#081b21;color:#def3f0;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+#plant[hidden],#lab[hidden],#radioLab[hidden],#museumNotice[hidden]{display:none!important}
+#museumNav,#museumNav *,#book,#book *,#museumNotice{box-sizing:border-box}
+#museumNav{font:14px/1.4 system-ui,"Microsoft YaHei",sans-serif;min-height:54px;background:#092128;color:#e9faf7;display:flex;align-items:center;justify-content:center;padding:7px 20px;gap:28px;border-bottom:1px solid #ffffff18;position:relative;z-index:3}
+#museumNav strong{font-size:17px;letter-spacing:1px}
+#museumNav button,#book button{font:inherit;background:none;border:none;color:inherit;cursor:pointer;border-radius:9px;padding:8px 17px;font-weight:600}
+#museumNav button[aria-pressed="true"]{background:#18505a;color:#a5ffeb}
+#museumNav button:hover,#book button:hover{background:#24616a}
+#museumNav button.found:before,#book .found b:before{content:'✓ ';color:#67eec1}
+#museumNav #fieldbook{color:#ffd086;border:1px solid #eccc7b60}
+#museumNav button:focus-visible,#book button:focus-visible{outline:2px solid #ffd384}
+#book{min-width:0;margin:auto;padding:25px;width:min(455px,92vw);max-height:85dvh;overflow:auto;background:#0a272d;color:#edfaf6;border:1px solid #4d7e81;border-radius:19px;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+#book::backdrop{background:#021318bb}
+#book #bookClose{float:right;font-size:23px;padding:0 10px}
+#book h2{margin:0;font-size:23px}
+#book p{margin:12px 0;color:#c1dcd7}
+#book button.mission{width:100%;text-align:left;padding:16px 12px;background:#153d45;margin:6px 0;border:1px solid #46737a}
+#book button span{display:block;color:#ffc876;font-size:13px;margin-top:6px}
+#book summary{cursor:pointer;font-weight:700;margin:14px 0 0}
+#museumNotice{color:#0f342f;background:#a2f8d6;border-radius:12px;padding:12px 18px;position:fixed;z-index:15;left:50%;bottom:20px;transform:translateX(-50%);font-weight:700;box-shadow:0 5px 24px #00171b45;pointer-events:none;width:max-content;max-width:96vw}
+#radioLab{padding:clamp(8px,3vw,36px) 10px}
+@media(max-width:720px){#museumNav{font-size:13px;padding:6px 3px;gap:4px;min-height:48px;justify-content:space-evenly}#museumNav strong{display:none}#museumNav button{padding:8px 6px}#museumNav #fieldbook{padding:6px 7px}#museumNotice{font-size:13px}}
+#lab .agz{min-height:600px;height:calc(100dvh - 54px)}
+#lab .agz .card{width:min(970px,calc(100% - 48px));left:50%;transform:translateX(-50%);display:grid;grid-template-columns:1fr 305px;gap:10px 25px;align-items:center;background:linear-gradient(115deg,#241f52f2,#151435f8);border-color:#a29ee95e;padding:16px 20px}
+#lab .agz canvas{height:calc(100% - 116px)}
+#lab .agz .hd{left:4%;top:22px}#lab .agz .steps{left:4%;top:85px}#lab .agz .hd b{font-size:26px}
+#lab .agz .fac{display:none}
+#lab .agz .meter,#lab .agz .kb,#lab .agz .msg{margin:0}
+#lab .agz .kb{font-size:12px;color:#c3c2e5;line-height:1.65}
+#lab .agz .chip{font-size:13px;padding:7px 10px}
+#lab .agz .switch{background:#8df1db;color:#14182f;font-weight:800}
+#lab .agz .chips .chip{background:#575083;border-radius:10px}
+#lab .agz .chips .sel{background:#ffda86}
+#lab .agz .deep>div{max-height:92%;margin:auto}
+#lab .agz .toast{top:32px}
+#lab .agz .dp{color:#a9fff0}
+#lab .agz .nogl{height:100%}
+@media(max-width:930px){#lab .agz .card{grid-template-columns:1fr 220px;gap:8px 12px}#lab .agz .kb{display:none}#lab .agz .row{grid-column:1/-1}}
+@media(max-width:720px){
+ #lab .agz{height:calc(100dvh - 48px);min-height:664px}
+ #lab .agz canvas{height:calc(100% - 155px)}
+ #lab .agz .hd{left:16px;top:12px}#lab .agz .hd b{font-size:20px}
+ #lab .agz .steps{left:16px;top:70px}
+ #lab .agz .steps i{padding:4px 7px}
+ #lab .agz .card{width:calc(100% - 18px);display:flex;flex-direction:column;align-items:stretch;padding:12px;gap:8px;bottom:10px}
+ #lab .agz .msg{min-height:3.3em;font-size:14px}
+ #lab .agz .row{gap:5px}
+ #lab .agz .chip{padding:6px 8px;font-size:12px}
+ #lab .agz .toast{top:109px;white-space:normal;min-width:240px}
+ #radioLab .w{padding:10px;gap:10px}
+ #radioLab .st{height:32vh}
+ #radioLab .cells button{width:32px;height:36px}
+}
+@media(max-height:720px) and (min-width:721px){#lab .agz .card{padding:10px 16px;bottom:8px}#lab .agz .hd{top:10px}#lab .agz .steps{top:70px}}
+body[data-room=silver] #museumNav{background:#100f2b}
+body[data-room=silver] #museumNav button[aria-pressed=true]{background:#3e3874;color:#fff}
+body[data-room=silver] #museumNav button:hover{background:#3e3874}
+#museumNotice{top:72px;bottom:auto;max-width:72vw;text-align:center}
+#lab .agz canvas{mask-image:linear-gradient(black 0 84%,transparent)}
+body[data-room=factory] #museumNav strong{display:none}
+#museumNav [role=group]{display:flex;align-items:center;gap:3px;white-space:nowrap}
+#benchLink{display:inline-block;color:#ffd086;border-radius:9px;padding:8px 14px;font-weight:700;text-decoration:none}
+#benchLink:hover,#benchLink:focus-visible{background:#254948;color:white}
+@media(max-width:760px){#museumNav strong{display:none}#benchLink{padding:8px 6px}}
+@media(max-width:389px){#museumNav{font-size:12px;gap:1px}#museumNav [role=group]{gap:0}#museumNav button,#benchLink,#museumNav #fieldbook{padding:8px 4px}#museumNav button.found:before{display:none}}
+#lab .agz .deep{user-select:text}
+#lab .agz .deep p{margin:8px 0}
+#lab .agz .steps{pointer-events:none}
+#lab .agz .hd::after{content:"拖动零件装配　·　滑动空白处旋转模型";display:block;font-size:13px;color:#eee9ff;position:absolute;white-space:nowrap;top:104px}
+@media(max-width:720px){
+ #lab .agz .hd::after{top:97px;font-size:12px}
+ #lab .agz .toast{top:92px}
+ #museumNotice{top:70px;max-width:94vw;font-size:12px}
+ #radioLab .w header b{font-size:15px}
+}
+@media(max-height:740px){#lab .agz .hd::after{display:none}}
+
