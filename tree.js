@@ -49,6 +49,7 @@ const BenchTree=(()=>{
   $('funds').textContent=p.bank.toLocaleString('zh-CN')+' 币';
   $('result').innerHTML=done?'<b>第 '+(p.day-1)+' 班　+'+s.cash+' 币</b><span>交货 '+s.good+' 盒　漏件 '+s.missed+'　最高 '+s.peak+' 连</span>':
    run?'<b>已暂停　剩 '+s.seconds.toFixed(1)+' 秒</b><span>本班待结算 '+s.cash+' 币</span>':'<b>第 '+p.day+' 班</b><span>交货纪录 '+p.best+' 盒</span>';
+  $('treeTitle').textContent=done?'工位升级树 · '+s.good+' 盒':'工位升级树';
   $('progress').textContent=p.levels.reduce((a,b)=>a+b,0)+' / '+S.nodes.length;
   $('length').textContent=S.period(p)+' 秒';$('bit').textContent=S.duration(p)+' 秒';$('rate').textContent=S.pay(p)+' 币';
   $('branch').textContent=n.name+'  /  '+String(n.level).padStart(2,'0');
@@ -69,7 +70,7 @@ const BenchTree=(()=>{
   buy.textContent=state==='owned'?'✓ 已装配':run?'收工后可升级':state==='locked'?'先完成前置升级':state==='short'?'还差 '+(n.price-p.bank)+' 币':'装配　−'+n.price+' 币';
   $('work').textContent=run?'继续本班 →':done?'开始下一班 →':preview?'亲自操作 →':'回到工位 →';
   $('tour').disabled=run;
-  $('safety').textContent=preview?'独立试玩 · 关闭即重置':!api.saved()?'无法存档 · 仅本页有效':'首盒不计时 · 工钱收工时到账';
+  $('safety').textContent=preview?'独立试玩 · 关闭即重置':!api.saved()?'无法存档 · 仅本页有效':p.levels[6]?'进场自动开工 · 手动收尾每盒 +5 币':'首盒不计时 · 工钱收工时到账';
   renderGraph(p)
  }
  function select(id){selected=id;render()}

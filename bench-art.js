@@ -406,7 +406,9 @@ function layout(ww,hh){
   const one=state.units.some(b=>b.progress.some(t=>t===1));
   const main=v.tour?'自动演示 ×4':live&&state.profile.levels[6]?'自动装配 · 手动收尾 +5 币':live&&state.profile.levels[4]?'左边交给机械臂，拧右边！':live?(v.notice|| (state.seconds<state.period*.27?'最后几秒，盯紧这盒！':state.streak>=4?'连续交货 · 奖励生效':'传送带开动了')):one?'再拧紧另一颗':'按住螺丝，拧紧两端';
   text(main,0,-13,small?25:26,'#ffdfa0','center',850,font,bw-53);
-  text(live?'每盒 +'+fee+' 币   ·   漏件 '+state.missed+' 盒':'首盒不计时  ·  每盒 +'+fee+' 币',0,17,small?20:18,'#c8e5ce','center',650,font,bw-44);
+  const target=!state.profile.levels[3]&&state.profile.bank<9;
+  const sub=live?(target?(state.profile.bank+state.cash>=9?'收工可升到 15 秒  ·  继续赚':'再赚 '+(9-state.profile.bank-state.cash)+' 币  ·  解锁 15 秒'):'每盒 +'+fee+' 币   ·   漏件 '+state.missed+' 盒'):'首盒不计时  ·  每盒 +'+fee+' 币';
+  text(sub,0,17,small?20:18,'#c8e5ce','center',650,font,bw-44);
   end();
   if(small&&L.low>338){
    const y=h-140;

@@ -77,7 +77,7 @@ function draw(){
  put('next',manual&&busy&&ready?'交完手上这批就能换代':s.finished?'查看结算':(ready?'完成交付，':'还差 '+short(e.goal-s.count)+' '+e.unit+'　')+(s.i===5?'完成远航':'进入 '+eras[s.i+1].year+' · '+names[s.i+1])+(ready?' →':''));
  put('income',s.finished?'已完成':manual?'手动生产':s.auto?'常规产能 '+rateText(v.rate)+' 币/秒':'手动开工');
  const orderSlow=interval>cycle;
- let hint=ready?'已达目标！进入下一年代会保留资金。':!s.auto?'攒 12 币请学徒，就能自动接单和开工。':orderSlow?'装配快，订单慢。先多找些客户。':'订单来得快，优先缩短装配时间。';
+ let hint=previewFactory&&!ready?'快速试玩不存档，交一批就能换代。点年份会重置车间。':ready?'已达目标！进入下一年代会保留资金。':!s.auto?'攒 12 币请学徒，就能自动接单和开工。':orderSlow?'装配快，订单慢。先多找些客户。':'订单来得快，优先缩短装配时间。';
  if(!s.auto&&!ready&&s.money>=12)hint='资金够了！聘请学徒后就能自动开工。';
  if(s.levels[orderSlow?0:1]===6&&!ready)hint='速度已经很快了，提高每批的交付量。';
  if(s.levels.join('')==='663'&&!ready)hint='产线满级！下一批继续自动交付。';
@@ -139,8 +139,8 @@ $('next').onclick=()=>{
  if($('next').disabled||s.count<eras[s.i].goal)return;
  if(s.i===5){advance(s);save();draw();ledger();return}
  const next=eras[s.i+1];
- dialog('进入 '+next.year+' 年？','<p>'+next.story+'</p><p>本厂转为托管，每秒贡献 '+rateText(stats(s).rate*.5)+' 币。资金保留，新厂自动开工，渠道及设备重新起步。</p>',
- [['开设'+next.place,()=>{if(advance(s)){modal.close();init();save();sound(980);window.scrollTo(0,0)}}],['继续经营这里',()=>modal.close(),true]])
+ dialog('进入 '+next.year+' 年？','<p>'+next.story+'</p><p>本厂转为托管，每秒贡献 '+rateText(stats(s).rate*.5)+' 币。'+(previewFactory?'试玩补足启动资金，下一代交一批就能继续。':'资金保留，新厂自动开工，渠道及设备重新起步。')+'</p>',
+ [['开设'+next.place,()=>{if(advance(s)){if(previewFactory)primePreview();modal.close();init();save();sound(980);window.scrollTo(0,0)}}],['继续经营这里',()=>modal.close(),true]])
 };
 $('action').onclick=()=>{if(s.finished)return ledger();if(Works.hand(s)&&Works.station(s)!=='wait'){wake();const ev=Works.operate(s,Works.station(s));if(ev?.qty)flash(ev);else sound(450);draw();save();return}
  wake();flash(act(s));draw();save()};
@@ -168,14 +168,16 @@ function loadPreview(i){
  const {discoveries,muted}=s;
  s=Object.assign(fresh(),{discoveries,muted});
  for(let j=0;j<i;j++){s.count=eras[j].goal;advance(s)}
+ primePreview();last=performance.now();init()
+}
+function primePreview(){
  const {e,qty,base}=stats(s);
- const funds=Math.max(500,base*500);
- Object.assign(s,{money:funds,profit:funds,count:e.goal-qty,queue:4,auto:true,line:'hand',lot:0,work:0});
- last=performance.now();init()
+ // 速览补给的资金不计入经营利润。交一批即可换代，仍可留下来继续经营。
+ Object.assign(s,{money:Math.max(s.money,500,base*500),count:e.goal-qty,queue:4,auto:true,line:'hand',lot:0,work:0})
 }
 if(previewFactory){
  put('benchLink','返回速览');$('benchLink').href='./quick.html';$('benchLink').title='返回试玩升级树';
- put('previewText','速览 · 点年份切换工厂，不存档');
+ put('previewText','速览 · 点年份换厂，交一批换代');
  put('previewLink','正式工厂 →');$('previewLink').href='./index.html';
  put('saveText','快速试玩 · 每代交一批即可换代，切换年份会重置车间');
  $('timeline').setAttribute('aria-label','快速切换车间，切换年份会重置车间');
