@@ -147,7 +147,7 @@ const arrow=mk(new T.ConeGeometry(.15,.34,20),new T.MeshBasicMaterial({color:0xf
 const order=['ag','sep','zn'];let n=0,on=false,was=false,found=false,simT=0,sel=null,near=false,pT=-1;
 const STEP=['表停了！把黑灰色的<em>氧化银正极</em>拖进钢壳。装好三层，再用开关试试。','很好！氧化银里的银离子 Ag⁺ 正等着接收电子。接着放<em>隔膜</em>：它让 OH⁻ 通过，却不让两极碰到一起。','最后放<em>锌负极</em>（锌粉凝胶）。锌容易失去电子，它要贴近顶部的负极盖 <em>−</em>。'];
 const WR={'ag-zn':'锌不能放在底层：钢壳底是正极(+)，要贴着氧化银；锌得靠近顶部的负极盖(−)。','ag-sep':'隔膜是夹心层，下面要先有氧化银正极，它才有东西可以隔开。','sep-zn':'等等！锌直接压在氧化银上会<em>内部短路</em>：电子在电池里抄近路，手表就无法正常工作。先放隔膜。'};
-const save=()=>{if(previewFactory)return;try{localStorage.setItem('volt-works-agzn-1975',n)}catch(e){}};
+const save=()=>window.savePieces(n);
 function chipsUI(){chips.innerHTML='';pieces.filter(p=>!p.placed).forEach((p,i)=>{const b=document.createElement('button');b.className='chip'+(sel===p?' sel':'');b.textContent=(i+1)+' · '+(sel===p?'放入 ':'')+p.name;b.onclick=()=>sel===p?tryPlace(p):select(p);chips.appendChild(b)})}
 function ui(){$('.switch').hidden=n!==3;$('.switch').textContent=on?'断开开关':'接通开关';steps.forEach((s,i)=>s.className=(i<n||(i==3&&on&&n==3))?'ok':(i==n||(i==3&&n==3))?'now':'');
 $('.v').textContent=n==3?'1.55 V':'—';$('.a').textContent=n==3&&on?'有电流':'0';
@@ -178,7 +178,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();dDist=cl(dDist*(1+e.deltaY*.0
 addEventListener('keydown',e=>{if(!active()||document.querySelector('dialog[open]')||deep.classList.contains('on')&&e.key!=='Escape')return;const k=e.key,b=e.target.tagName==='BUTTON',fr=pieces.filter(p=>!p.placed);
 if(k>='1'&&k<='3'){fr[k-1]&&select(fr[k-1])}else if(k==='Enter'&&sel&&!b)tryPlace(sel);else if(k===' '&&!b){e.preventDefault();toggle()}else if(k==='r'||k==='R')reset();else if(k==='Escape'){deep.classList.remove('on');select(null)}});
 // ---- 恢复进度
-if(!previewFactory)try{const m=+localStorage.getItem('volt-works-agzn-1975')||0;for(let i=0;i<m&&i<3;i++){const p=P[order[i]];p.placed=true;p.tgt.set(BX,p.y,BZ);p.g.position.copy(p.tgt);p.sc=1;p.g.scale.setScalar(1);n++}}catch(e){}
+try{const m=s.career.pieces;for(let i=0;i<m&&i<3;i++){const p=P[order[i]];p.placed=true;p.tgt.set(BX,p.y,BZ);p.g.position.copy(p.tgt);p.sc=1;p.g.scale.setScalar(1);n++}}catch(e){}
 ui();
 // ---- 动画循环（隐藏时停止）
 window.addEventListener('labReset',()=>{reset();found=false});let vis=true,raf=0;const clk=new T.Clock();let t=0;

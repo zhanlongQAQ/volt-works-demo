@@ -27,6 +27,7 @@ const BenchTree=(()=>{
   const links=[];
   for(const n of S.nodes){
    const state=S.offer(p,n),b=buttons.get(n.id),pt=pos(n);
+   if(n.track===2)b.querySelector('small').textContent='每盒 '+short(Math.round(p.base*[3,5,8,12][n.level]/3))+' 币';
    b.className='tech '+state;b.setAttribute('aria-pressed',String(selected===n.id));
    b.title=n.title+' · '+n.brief+' · '+(state==='owned'?'已装配':n.price+' 币');
    b.setAttribute('aria-label',b.title);
@@ -43,18 +44,23 @@ const BenchTree=(()=>{
   $('paths').innerHTML='<svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" stroke-linejoin="round">'+links.join('')+'</svg>';
  }
  function render(){
-  const {p,s}=getState(),n=S.lookup.get(selected),state=S.offer(p,n),run=s.phase==='run';
+  const {p,s,owner}=getState(),n=S.lookup.get(selected),state=S.offer(p,n),run=s.phase==='run';
   const done=s.phase==='done';
-  $('treeSub').textContent=preview?'快速试玩　/　独立体验':'百年电池厂　/　接线工位';
-  $('funds').textContent=p.bank.toLocaleString('zh-CN')+' 币';
-  $('result').innerHTML=done?'<b>第 '+(p.day-1)+' 班　+'+s.cash+' 币</b><span>交货 '+s.good+' 盒　漏件 '+s.missed+'　最高 '+s.peak+' 连</span>':
-   run?'<b>已暂停　剩 '+s.seconds.toFixed(1)+' 秒</b><span>本班待结算 '+s.cash+' 币</span>':'<b>第 '+p.day+' 班</b><span>交货纪录 '+p.best+' 盒</span>';
-  $('treeTitle').textContent=done?'工位升级树 · '+s.good+' 盒':'工位升级树';
+  $('treeSub').textContent=preview?'快速试玩　/　不存档':'厂区　/　接线工位';
+  $('funds').textContent=short(p.bank)+' 币';
+  $('result').innerHTML=done?'<b>第 '+(p.day-1)+' 班　+'+short(s.cash+s.botCash)+' 币</b><span>接线 +'+short(s.cash)+'　机器人 +'+short(s.botCash)+'　最高 '+s.peak+' 连</span>':
+   run?'<b>已暂停　剩 '+s.seconds.toFixed(1)+' 秒</b><span>本班待结算 '+short(s.cash)+' 币</span>':'<b>第 '+p.day+' 班</b><span>交货纪录 '+p.best+' 盒</span>';
+  $('treeTitle').textContent=done?'接线 '+s.good+' 盒':'工位升级树';
+  $('factory').textContent=run?'结算回厂区 ←':'← 返回厂区';
+  const build=$('buildNow');
+  build.hidden=owner.career.floor||run;
+  build.disabled=!Career.equipped(owner)||p.bank<Career.cost;
+  build.textContent=!Career.equipped(owner)?'先装一项升级':p.bank<Career.cost?'建线差 '+Math.ceil(Career.cost-p.bank)+' 币':'建机器人线 · 24 币';
   $('progress').textContent=p.levels.reduce((a,b)=>a+b,0)+' / '+S.nodes.length;
-  $('length').textContent=S.period(p)+' 秒';$('bit').textContent=S.duration(p)+' 秒';$('rate').textContent=S.pay(p)+' 币';
+  $('length').textContent=S.period(p)+' 秒';$('bit').textContent=S.duration(p)+' 秒';$('rate').textContent=short(S.pay(p))+' 币';
   $('branch').textContent=n.name+'  /  '+String(n.level).padStart(2,'0');
-  $('diagram').innerHTML=drawing(n);$('choice').textContent=n.title;$('gain').textContent=n.brief;
-  $('meaning').textContent=n.desc;
+  $('diagram').innerHTML=drawing(n);$('choice').textContent=n.title;$('gain').textContent=n.track===2?'每盒 '+short(Math.round(p.base*[3,5,8,12][n.level]/3))+' 币':n.brief;
+  $('meaning').textContent=n.track===2&&p.base!==3?'提高接线单价。这个车间每盒可赚 '+short(Math.round(p.base*[3,5,8,12][n.level]/3))+' 币。':n.desc;
   const parents=n.need.map(id=>S.lookup.get(id));
   $('requires').replaceChildren();
   if(!parents.length)$('requires').textContent='基础分支，开局即可选购';
@@ -67,10 +73,14 @@ const BenchTree=(()=>{
   }
   const buy=$('buy');
   buy.disabled=state!=='can'||run;
-  buy.textContent=state==='owned'?'✓ 已装配':run?'收工后可升级':state==='locked'?'先完成前置升级':state==='short'?'还差 '+(n.price-p.bank)+' 币':'装配　−'+n.price+' 币';
-  $('work').textContent=run?'继续本班 →':done?'开始下一班 →':preview?'亲自操作 →':'回到工位 →';
+  buy.textContent=state==='owned'?'✓ 已装配':run?'收工后可升级':state==='locked'?'先完成前置升级':state==='short'?'还差 '+Math.ceil(n.price-p.bank)+' 币':'装配　−'+n.price+' 币';
+  $('work').textContent=run?'继续本班 →':done?'开始下一班 →':p.levels[4]?'长按连装 →':'回到工位 →';
   $('tour').disabled=run;
-  $('safety').textContent=preview?'独立试玩 · 关闭即重置':!api.saved()?'无法存档 · 仅本页有效':p.levels[6]?'进场自动开工 · 手动收尾每盒 +5 币':'首盒不计时 · 工钱收工时到账';
+  $('safety').textContent=preview?'切换阶段会重置试玩进度':!api.saved()?'当前无法保存进度':owner.career.floor?'两线共用资金 · 机器人每交一批也计连击':'买一项升级，再攒 24 币建机器人线';
+  const split=done&&owner.career.floor;
+  $('safety').classList.toggle('splitPay',split);
+  if(split)$('safety').textContent='接线 +'+short(s.cash)+'　机器人 +'+short(s.botCash);
+  if(!build.hidden&&!build.disabled)$('safety').textContent='现在可以建第二条线，接线时机器人也会交货。';
   renderGraph(p)
  }
  function select(id){selected=id;render()}
@@ -78,7 +88,8 @@ const BenchTree=(()=>{
   const {p}=getState();
   selected=prefer||S.nodes.find(n=>S.offer(p,n)==='can')?.id||S.nodes.find(n=>S.offer(p,n)==='short')?.id||'auto';
   render();if(!win.open)win.showModal();win.scrollTop=0;
-  $('work').focus({preventScroll:true})
+  const build=$('buildNow');
+  (!build.hidden&&!build.disabled?build:$('work')).focus({preventScroll:true})
  }
  function init(actions){
   api=actions;getState=api.getState;preview=api.preview;
@@ -97,8 +108,7 @@ const BenchTree=(()=>{
   $('work').onclick=()=>api.close(false);
   win.oncancel=e=>{e.preventDefault();api.close(false)};
   if(preview){
-   $('presets').hidden=false;$('other').href='./bench.html';$('other').textContent='正式工位 →';
-   $('factory').href='./index.html?preview=1';$('factory').textContent='速览六代工厂与实验 →';
+   $('presets').hidden=false;
    $('tour').onclick=()=>api.close(true);
    for(const b of document.querySelectorAll('[data-stage]'))b.onclick=()=>preset(+b.dataset.stage)
   }
@@ -107,7 +117,7 @@ const BenchTree=(()=>{
   if(!preview)return;
   api.preset(i);
   for(const b of document.querySelectorAll('[data-stage]'))b.setAttribute('aria-pressed',String(+b.dataset.stage===i));
-  open(['t1','t3','auto'][i])
+  open(['t1','arm','auto'][i])
  }
  return {open,init,preset}
 })();

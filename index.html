@@ -3,21 +3,105 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>百年电池厂 · 3D 生产线</title>
+<title>百年电池厂 · 从接线台到自动工厂</title>
+<link rel="icon" href="./bolt.svg">
+<link id="benchCSS" rel="stylesheet" href="./bench.css" media="not all">
+<link id="treeCSS" rel="stylesheet" href="./tree.css" media="not all">
 <link id="plantCSS" rel="stylesheet" href="./style.css">
 <link rel="stylesheet" href="./museum.css">
 <link rel="stylesheet" href="./factory3d.css">
+<link rel="stylesheet" href="./career.css">
 </head>
 <body data-room="factory">
 <div id="museumNav">
- <strong>百年电池厂</strong>
- <div role="group" aria-label="切换实验和生产">
-  <button data-room="factory" aria-pressed="true">经营工厂</button>
-  <a id="benchLink" href="./bench.html" title="10 秒开局，升级可延时至 45 秒，单独记账">接线工位</a>
-  <button data-room="silver" aria-pressed="false">腕表实验</button>
-  <button data-room="radio" aria-pressed="false">收音机实验</button>
+ <button data-room="factory" id="homeBtn">厂区总览</button>
+ <span id="crumb">／　1896 年</span>
+ <a id="previewLink" href="./quick.html">快速试玩</a>
+ <button id="fieldbook">研发室　0/2</button>
+</div>
+<div id="bay" hidden>
+<nav id="rail" aria-label="接线工位">
+ <button id="exitBay">← 返回厂区</button><b id="brand">01　手动接线</b>
+ <button id="treeBtn">升级树 <span id="balance"></span></button>
+
+ <button id="stop" disabled>提前收工</button>
+</nav>
+<section id="parallel" hidden>
+  <div class="lineLabel"><span class="liveLED"></span><strong>02　机器人线</strong><small id="machineState"></small></div>
+  <div class="miniBelt" aria-hidden="true">
+    <div class="miniCart"><i></i><i></i></div>
+    <svg class="pickArm" viewBox="0 0 112 62" aria-hidden="true">
+     <g stroke="#0a191b" stroke-width="3" stroke-linejoin="round">
+      <rect x="4" y="-3" width="45" height="15" rx="4" fill="#479990"/>
+      <path d="M23 7L51 24 82 9" stroke-width="14" fill="none" />
+      <path d="M23 7L51 24 82 9" stroke="#eba347" stroke-width="9" fill="none"/>
+      <g fill="#80e1bd"><circle cx="23" cy="7" r="7"/><circle cx="51" cy="24" r="7"/><circle cx="82" cy="9" r="6"/></g>
+      <g class="miniPiston"><rect x="76" y="11" width="12" height="17" rx="3" fill="#d6ebdf"/>
+      <rect x="65" y="22" width="34" height="10" rx="3" fill="#67d7c8"/>
+      <path d="M72 32v4m20-4v4" stroke="#ffd37d" stroke-width="4"/></g>
+     </g>
+    </svg>
+  </div>
+  <div class="robotPay"><span id="lineCash">本班 +0</span><small id="lineOutput">0 批</small></div>
+</section>
+<main id="desk">
+ <canvas tabindex="0" aria-label="电话局接线工位。按住电池盒上亮起的螺丝，拧紧后移到下一颗。键盘可用方向键选螺丝，空格拧紧，P 暂停。"></canvas>
+ <div class="tools">
+  <button id="audio" type="button" title="关闭音效" aria-label="关闭音效"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/><path class="loud" d="M15.5 8.5q3 3.5 0 7M18.5 5.5q6 6.5 0 13"/><path class="quiet" d="m16 9 6 6m-6 0 6-6"/></svg></button>
+  <button id="pause" type="button" aria-label="暂停与设置" title="暂停与设置 (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="4.4"/></svg></button>
  </div>
- <button id="fieldbook">发现 0/2</button>
+ <div role="status" id="status"></div>
+</main>
+<dialog id="menu" aria-labelledby="pauseHeading">
+ <div class="bar"><span>百年电池厂　/　接线工位</span><b id="day"></b></div>
+ <div class="paper">
+  <h1 id="pauseHeading"></h1>
+  <div id="content"></div>
+
+  <button id="resume" class="primary"></button>
+  <div class="bottom"><button id="pauseExit">← 收工回厂区</button><button id="full">全屏操作</button></div>
+  <small id="note"></small>
+ </div>
+</dialog>
+<dialog id="tree" aria-labelledby="treeTitle">
+ <header class="treehead">
+  <div class="treebrand"><span class="logo"><svg viewBox="0 0 28 32"><path fill="currentColor" d="M12 1h12L15 13h10L7 31l5-14H2Z"/></svg></span><div><small id="treeSub">百年电池厂　/　接线工位</small><h1 id="treeTitle">工位升级树</h1></div></div>
+  <div id="result" role="status"></div>
+  <div class="wallet"><span>共用资金</span><b id="funds"></b></div>
+ </header>
+ <div id="presets" hidden>
+   <strong>快速试玩</strong>
+   <div id="levels"><button data-stage="0">开局</button><button data-stage="1">双线</button><button data-stage="2">满级</button></div>
+   <span class="trialNote">随时切换 · 不写正式存档</span>
+   <button id="tour">看演示 ×4</button>
+ </div>
+ <div class="treebody">
+  <section id="board" aria-label="升级路线">
+    <div id="paths"></div><div id="tech"></div>
+    <div class="rootNode">接线台</div>
+    <div id="progress"></div>
+  </section>
+  <aside class="spec">
+   <div class="metrics">
+    <div>班次时长<b id="length"></b></div><div>单颗用时<b id="bit"></b></div><div>每盒工钱<b id="rate"></b></div>
+   </div>
+   <div class="blueprint">
+    <span id="branch"></span><div id="diagram"></div>
+    <div class="caption"><h2 id="choice"></h2><strong id="gain"></strong></div>
+    <p id="meaning"></p><div id="requires"></div>
+   </div>
+   <div class="purchases">
+    <button id="buy"></button>
+    <button id="work"></button>
+   </div>
+  </aside>
+ </div>
+ <footer class="treefoot">
+  <span id="safety"></span>
+  <button id="factory">← 返回厂区</button>
+  <button id="buildNow">加建机器人线</button>
+ </footer>
+</dialog>
 </div>
 <div id="lab" hidden></div>
 <div id="radioLab" hidden></div>
@@ -29,7 +113,47 @@
  <button id="ledger">厂史簿</button><button id="settings">设置</button>
 </header>
 <main>
- <div class="previewBar"><span id="previewText">接线工位 · 10 秒开局</span><a id="previewLink" href="./quick.html">快速试玩升级树 →</a></div>
+ <div id="previewText" hidden>快速试玩 · 不存档</div>
+ <section id="dispatch">
+   <div class="workIntro">
+    <div id="benchIcon" aria-hidden="true">
+     <svg viewBox="0 0 360 228" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+       <linearGradient id="shell" x2=".3" y2="1"><stop stop-color="#ffdb7e"/><stop offset="1" stop-color="#d69038"/></linearGradient>
+       <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#91b1ad"/><stop offset=".4" stop-color="#fff3d7"/><stop offset="1" stop-color="#647777"/></linearGradient>
+       <g id="boltHead" stroke="#102628" stroke-width="4"><ellipse cy="6" rx="27" ry="19" fill="#0d2727"/><ellipse rx="26" ry="18" fill="url(#steel)"/><path d="M-13 6L13-6M-7-9L7 9" stroke-width="5" stroke-linecap="round"/></g>
+      </defs>
+      <g stroke="#122927" stroke-width="5" stroke-linejoin="round">
+       <path d="M35 89L217 63L308 106V169L121 208L35 159Z" fill="#9a4b28"/>
+       <path d="M121 145L307 108V169L121 208Z" fill="#ba602d"/>
+       <path d="M35 89L217 57L308 106L121 145Z" fill="url(#shell)"/>
+       <path d="M42 109L119 159L301 122" fill="none" stroke-width="3"/>
+       <path d="M146 167L278 141V157L146 185Z" fill="#1c3834"/>
+       <path d="M154 176L178 171M187 169L211 164M220 162L243 157" stroke="#a0edc8"/>
+       <path d="M58 90L138 76L168 100L95 115Z" fill="#40575a" stroke-width="3"/>
+       <path d="M175 78L249 65L282 90L208 105Z" fill="#be4c2b" stroke-width="3"/>
+       <use href="#boltHead" x="112" y="85"/><use href="#boltHead" x="231" y="71"/>
+       <g transform="translate(231 71) rotate(-36)">
+        <path d="M0 0L53 0" stroke-width="13"/><path d="M0 0L53 0" stroke="#efedd6" stroke-width="7"/>
+        <rect x="31" y="-11" width="24" height="22" rx="4" fill="url(#steel)"/>
+        <rect x="51" y="-17" width="67" height="34" rx="12" fill="#ff9b37"/>
+        <path d="M68-14V14M105-14V14"/><path d="M80 0H93" stroke-linecap="round"/>
+       </g>
+       <path d="M209 37L199 19M231 31L235 17M192 54L174 48M277 64L300 63" stroke="#ffe6a2" stroke-linecap="round"/>
+      </g>
+     </svg>
+    </div>
+    <div class="introText"><small id="benchCaption">01　手动接线</small><h2 id="jobLabel">接线工位</h2><p id="jobValue"></p></div>
+    <div class="workActions"><button id="benchLink">进入工位 →</button><button id="upLink">工位升级树</button></div>
+   </div>
+   <div id="construction">
+    <div class="buildText"><small>02　机器人产线</small><h2>开出第二条线</h2><p>你继续拧螺丝，机器人同时接单、装配、交货。</p></div>
+    <div id="buildMeter"><span id="goalTool"></span><span id="goalCash"></span><div class="track"><div id="cashbar"></div></div></div>
+    <button id="build">建造 · 24 币</button>
+   </div>
+ </section>
+ <div id="floor" hidden>
+ <div class="floorTitle"><b>02　机器人产线</b><small id="floorCaption">3D 车间</small></div>
  <nav id="timeline" aria-label="查看各年代的电池和用途"></nav>
  <div class="grid">
  <section class="work">
@@ -57,14 +181,15 @@
   </div>
  </section>
  </div>
- <footer><span id="saveText">进度自动保存在此浏览器</span><span>试玩版 0.5　·　金额、客户与产能均为游戏设定</span></footer>
+ </div>
+ <footer><span id="saveText">进度自动保存在此浏览器</span><span>试玩版 0.6　·　金额、客户与产能均为游戏设定</span></footer>
 </main>
 <dialog id="dialog"><div class="line"><h2 id="heading"></h2><button id="close" aria-label="关闭">×</button></div><div id="body"></div><div id="options"></div></dialog>
 </div>
 <div id="museumNotice" role="status" hidden></div>
-<dialog id="book"><button id="bookClose" aria-label="关闭发现手册">×</button>
+<dialog id="book"><button id="bookClose" aria-label="关闭研发室">×</button>
  <h2>发现手册</h2><p>动手完成实验，给整条生产线解锁奖励。先探索哪一年都可以。</p>
- <button class="mission" data-room="silver"><b>1975　腕表为什么会走？</b><span>自动开工 · 装配速度 +15%</span></button>
+ <button class="mission" data-room="silver"><b>1975　腕表为什么会走？</b><span>机器人装配速度 +15%</span></button>
  <button class="mission" data-room="radio"><b>1954　反装一节，少了几伏？</b><span>订单到达速度 +20%</span></button>
  <details><summary>模型说明与资料</summary>
  <p>这里的锌 / 氧化银一次性纽扣电池标称 1.55 V。两个电极接受电子的倾向不同。锌失去电子，氧化银中的银离子得到电子，整体反应能释放能量。</p>
@@ -73,8 +198,8 @@
  <p>资料来自氧化银电池技术手册、IEEE Spectrum 的早期晶体管收音机史料，以及 OpenStax 的电化学与电路教材。经营奖励是游戏规则。</p>
  </details>
 </dialog>
-<script src="./engine.js"></script><script src="./art.js"></script><script src="./main.js"></script>
-<script src="./vendor/three.min.js"></script><script src="./factory3d.js"></script><script src="./museum.js"></script>
+<script src="./engine.js"></script><script src="./bench-logic.js"></script><script src="./career.js"></script><script src="./art.js"></script><script src="./main.js"></script>
+<script src="./vendor/three.min.js"></script><script src="./factory3d.js"></script><script src="./bench-art.js"></script><script src="./tree.js"></script><script src="./bench.js"></script><script src="./museum.js"></script>
 <script src="./silver.js"></script><script src="./radio.js"></script>
 </body>
 </html>

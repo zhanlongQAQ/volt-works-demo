@@ -1,21 +1,34 @@
 'use strict';
 const $=id=>document.getElementById(id),put=(id,t)=>{if($(id).textContent!==t)$(id).textContent=t};
 const {eras,fresh,stats,step,act,buy,advance,valid}=Works;
-const key='volt-works-1896.v1', modal=$('dialog'), fmt=n=>Math.floor(n).toLocaleString('zh-CN');
+const key='volt-works.career.2', modal=$('dialog'), fmt=n=>Math.floor(n).toLocaleString('zh-CN');
 const short=n=>{const k=n>=1e12?1e12:n>=1e8?1e8:n>=1e4?1e4:1;return k===1?fmt(n):Number((Math.floor(n/k*100)/100).toFixed(2))+({1e12:'万亿',1e8:'亿',1e4:'万'})[k]};
 const sec=n=>Number(n.toFixed(2))+' 秒',time=n=>Math.floor(n/60)+' 分 '+Math.floor(n%60)+' 秒';
 const rateText=n=>n<100?Number(n.toFixed(2)).toString():short(n);
 const previewFactory=new URLSearchParams(location.search).get('preview')==='1';
-let s=fresh(),audio,blocked=false;
+let s=Career.restore(),audio,blocked=false,written=null;
 if(!previewFactory)try{
- const data=localStorage.getItem(key);
- if(data){const item=JSON.parse(data);if(valid(item))s=item;else throw Error()}
-}catch{blocked=true;put('saveText','存档不可用，进度暂存于本页')}
-function save(){
+ written=localStorage.getItem(key);
+ if(written)s=Career.restore(JSON.parse(written));
+ else{
+  const legacy=JSON.parse(localStorage.getItem('volt-works-1896.v1'));
+  const bench=JSON.parse(localStorage.getItem('volt-works.bench.1'));
+  s=Career.restore(legacy,bench);
+  const pieces=+localStorage.getItem('volt-works-agzn-1975');
+  if([1,2,3].includes(pieces))s.career.pieces=pieces
+ }
+}catch{blocked=true;put('saveText','无法读取存档，原数据已保留，本页暂不保存')}
+function save(force=false){
  if(previewFactory||blocked)return;
- try{localStorage.setItem(key,JSON.stringify(s))}
- catch{blocked=true;put('saveText','浏览器存储受限，进度仅在本页有效')}
+ try{
+  if(!force&&localStorage.getItem(key)!==written){
+   blocked=true;put('saveText','另一窗口已更新进度，请刷新本页');return
+  }
+  const next=JSON.stringify(s);
+  localStorage.setItem(key,next);written=next
+ }catch{blocked=true;put('saveText','存储受限，进度仅在本页有效')}
 }
+window.savePieces=n=>{s.career.pieces=n;save()};
 function wake(){
  if(s.muted)return;
  try{audio??=new AudioContext();if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}
@@ -32,8 +45,34 @@ const names=['电话','收音机','腕表','摄像机','电动汽车','深空'],
  '<path d="M2 21V10l7 4v-4l7 4 1-11h4l1 18ZM6 18h1m4 0h1m4 0h1"/>',
  '<circle cx="12" cy="8" r="5"/><path d="M3 22v-3c0-6 18-6 18 0v3M6 7h12M9 15l3 4 3-4"/>'
 ];
+function buildLine(){
+ if(!Career.build(s))return false;
+ init();save();wake();sound(780);return true
+}
+$('build').onclick=()=>{if(buildLine())$('floor').scrollIntoView({block:'start'})};
+function dispatch(){
+ const {bench:p,floor,handBoxes}=s.career,v=stats(s);
+ $('construction').hidden=floor;$('floor').hidden=!floor;
+ put('crumb','／　'+v.e.year+' 年　·　'+(floor?v.e.place:'接线作坊'));
+ put('benchCaption','01　'+(p.levels[4]?'长按连装':'手动接线')+'　·　第 '+p.day+' 班');
+ put('jobLabel',floor?v.e.device+'接线台':handBoxes?'街角接线台':'第一份订单 · 电话局');
+ put('jobValue',!handBoxes&&!floor?'按住两颗螺丝，装完首盒再计时。每盒赚 3 币。':
+  '每班 '+BenchSim.period(p)+' 秒　·　每盒 '+short(BenchSim.pay(p))+' 币　·　累计 '+short(handBoxes)+' 盒');
+ put('benchLink',s.finished?'查看结算 →':p.levels[4]?'长按开工 →':handBoxes?'继续接线 →':'开始接线 →');
+ put('upLink','升级树　'+p.levels.reduce((a,b)=>a+b,0)+'/16');
+ $('upLink').disabled=s.finished;
+ put('floorCaption',Works.hand(s)?'手动操作中 · 进入接线台后机器人接手':'与接线台同时生产 · 交货自动到账');
+ if(floor)return;
+ const eq=Career.equipped(s),enough=s.money>=Career.cost;
+ put('goalTool',(eq?'✓ ':'① ')+'装配任意一项工位升级');
+ put('goalCash',(enough?'✓ ':'② ')+'留出建造费　'+Math.min(Career.cost,Math.floor(s.money))+' / '+Career.cost+' 币');
+ bar('cashbar',s.money/Career.cost);
+ $('build').disabled=!eq||!enough;
+ put('build',!eq?'先升级工位':!enough?'还差 '+Math.ceil(Career.cost-s.money)+' 币':'建造机器人线 · 24 币')
+}
 function init(){
  if(!s.line)s.line=s.auto?'auto':'hand';
+ if(!s.career.floor)s.line='hand';
  window.dispatchEvent(new Event('factoryready'));
  $('timeline').replaceChildren();
  eras.forEach((e,i)=>{
@@ -44,7 +83,7 @@ function init(){
  });
  $('image').innerHTML=scene(s.i);$('image').parentElement.classList.remove('pop');
  $('upgrades').replaceChildren();
- [3,0,1,2].forEach(k=>{
+ [0,1,2].forEach(k=>{
   const b=document.createElement('button');b.className='upgrade';b.id='buy'+k;
   b.innerHTML='<span class="symbol"><svg viewBox="0 0 25 25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+icons[k]+'</svg></span><span><strong id="name'+k+'"></strong><small id="effect'+k+'"></small></span><span class="price" id="price'+k+'"></span>';
   b.onclick=()=>{if(buy(s,k)){wake();sound(665);draw();save()}};
@@ -54,6 +93,7 @@ function init(){
 }
 function bar(id,p){$(id).style.width=Math.min(100,p*100)+'%'}
 function draw(){
+ dispatch();
  const v=stats(s),{e,qty,unit,interval,cycle,costs,prior}=v,ready=s.count>=e.goal;
  const busy=s.lot>0, manual=Works.hand(s)&&!s.finished, station=Works.station(s);
  const payout=short((s.lot||qty)*unit*((s.batches+1)%8?1:3));
@@ -77,8 +117,8 @@ function draw(){
  put('next',manual&&busy&&ready?'交完手上这批就能换代':s.finished?'查看结算':(ready?'完成交付，':'还差 '+short(e.goal-s.count)+' '+e.unit+'　')+(s.i===5?'完成远航':'进入 '+eras[s.i+1].year+' · '+names[s.i+1])+(ready?' →':''));
  put('income',s.finished?'已完成':manual?'手动生产':s.auto?'常规产能 '+rateText(v.rate)+' 币/秒':'手动开工');
  const orderSlow=interval>cycle;
- let hint=previewFactory&&!ready?'快速试玩不存档，交一批就能换代。点年份会重置车间。':ready?'已达目标！进入下一年代会保留资金。':!s.auto?'攒 12 币请学徒，就能自动接单和开工。':orderSlow?'装配快，订单慢。先多找些客户。':'订单来得快，优先缩短装配时间。';
- if(!s.auto&&!ready&&s.money>=12)hint='资金够了！聘请学徒后就能自动开工。';
+ let hint=previewFactory&&!ready?'点年份可以直接换厂，每个新车间交一批就能进入下一代。':ready?'已达目标！进入下一年代会保留资金。':orderSlow?'装配快，订单慢。先多找些客户。':'订单来得快，优先缩短装配时间。';
+
  if(s.levels[orderSlow?0:1]===6&&!ready)hint='速度已经很快了，提高每批的交付量。';
  if(s.levels.join('')==='663'&&!ready)hint='产线满级！下一批继续自动交付。';
  if(s.i===5&&ready)hint=s.finished?'远航舰队已经出发。':'五万组电源已送达，舰队准备起航。';
@@ -87,14 +127,14 @@ function draw(){
  put('hint',hint);
  const levels=s.levels;
  const effect=['来单 '+sec(interval)+' → '+sec(interval*.7),'自动装配 '+sec(cycle)+' → '+sec(cycle*.7),'每批 '+fmt(qty)+' → '+fmt(e.lots[levels[2]+1]||qty)+' '+e.unit];
- for(let i=0;i<4;i++){
-  const auto=i===3,cost=auto?12:costs[i],full=auto?s.auto:cost===undefined;
+ for(let i=0;i<3;i++){
+  const cost=costs[i],full=cost===undefined;
   const b=$('buy'+i);
   b.disabled=full||s.money<cost||s.finished;
   b.title=full?'已完成':s.money<cost?'还差 '+fmt(Math.ceil(cost-s.money))+' 币':'花费 '+fmt(cost)+' 币';
-  put('name'+i,auto?(s.auto?manual?'学徒待命':s.i===0?'学徒值班':'自动生产':'聘请学徒'):e.shop[i]+' · '+levels[i]+' 级');
-  put('effect'+i,auto?(s.auto?manual?'在产线上切到自动':'持续接单，可手动加速':'解锁自动上料、装配、交货'):!full?effect[i]:[sec(interval)+' 来一单',sec(cycle)+' 装一批','每批 '+fmt(qty)+' '+e.unit][i]);
-  put('price'+i,full?(auto?'已解锁':'满级'):short(cost)+' 币')
+  put('name'+i,e.shop[i]+' · '+levels[i]+' 级');
+  put('effect'+i,!full?effect[i]:[sec(interval)+' 来一单',sec(cycle)+' 装一批','每批 '+fmt(qty)+' '+e.unit][i]);
+  put('price'+i,full?'满级':short(cost)+' 币')
  }
  put('past',s.i?'老厂 +'+rateText(prior)+' 币/秒':'已完成 '+s.batches+' 批订单');
  window.Factory3D?.sync?.()
@@ -115,20 +155,20 @@ function dialog(title,body,buttons=[]){
 }
 function historyCard(i){
  const e=eras[i];
- dialog(e.year+' · '+e.place,'<p><b>'+e.cell+' → '+e.device+'</b></p><p>'+e.story+'</p><p>'+e.fact+'</p><small>'+e.note+'</small><p>游戏定价每'+e.unit+' '+fmt(e.sell)+' 币，扣除成本赚 '+fmt(e.sell-e.cost)+' 币。每批从 '+fmt(e.lots[0])+' 增至 '+fmt(e.lots[3])+' '+e.unit+'。</p><small>订单、价格、利润和产量为虚构数值。年份代表应用节点。</small>',[...(i<3?[[i===2?'去腕表实验':'去收音机实验',()=>document.querySelector(i===2?'#museumNav [data-room=silver]':'#museumNav [data-room=radio]').click()]]:[]),['知道了',()=>modal.close()]])
+ dialog(e.year+' · '+e.place,'<p><b>'+e.cell+' → '+e.device+'</b></p><p>'+e.story+'</p><p>'+e.fact+'</p><small>'+e.note+'</small><p>游戏定价每'+e.unit+' '+fmt(e.sell)+' 币，扣除成本赚 '+fmt(e.sell-e.cost)+' 币。每批从 '+fmt(e.lots[0])+' 增至 '+fmt(e.lots[3])+' '+e.unit+'。</p><small>订单、价格、利润和产量为虚构数值。年份代表应用节点。</small>',[...(i<3?[[i===2?'去腕表实验':'去收音机实验',()=>window.openRoom(i===2?'silver':'radio')]]:[]),['知道了',()=>modal.close()]])
 }
 const row=(name,value)=>'<div class="line ledger-line"><span>'+name+'</span><b>'+value+'</b></div>';
 function ledger(){
  const v=stats(s);
  dialog(s.finished?'远航成功 · 经营报告':'厂史簿 · 经营账本',
- '<p>从街角的第一节电池，到'+v.e.place+'。</p>'+row('累计经营收益',fmt(s.profit)+' 币')+row('可用资金',fmt(s.money)+' 币')+row('本厂已交付',fmt(s.count)+' '+v.e.unit)+row('经营时长',time(s.time))+
+ '<p>从街角的第一节电池，到'+v.e.place+'。</p>'+row('手动线累计',fmt(s.career.handBoxes)+' 盒 · '+fmt(s.career.handCash)+' 币')+row('累计经营收益',fmt(s.profit)+' 币')+row('可用资金',fmt(s.money)+' 币')+row('本厂已交付',fmt(s.count)+' '+v.e.unit)+row('经营时长',time(s.time))+
  s.plants.map((p,i)=>row(eras[i].year+' '+eras[i].old+' · '+short(p.units)+eras[i].unit,'+'+rateText(p.rate)+' /秒')).join('')+
  '<p>换代后，老厂保留换代时一半的常规产能作为固定收益，每家还给新厂增加 5% 装配速度。新厂需要重新升级设备和渠道。</p><small>常规产能按来单和装配中较慢的一项估计，不含三倍单、手动加速及老厂。合约切换时，未交付的订单交由老厂处理。</small>',
  [['了解本年代',()=>historyCard(s.i)],...(s.finished?[['继续经营轨道港',()=>{s.finished=false;modal.close();save();draw()}]]:[])])
 }
 function settings(){
- dialog('工厂设置','<p>把料盘拖到发亮的送料位，向下扳红色压杆，再向右推绿色推杆装箱。拖动空白处旋转视角，用滚轮或双指缩放。也可以点亮起的部件，或聚焦产线后按空格完成当前一步。雇学徒或完成腕表实验就能切到自动。自动装配升级只缩短机器用时。</p><p>资金按售价扣除成本后结算，每第 8 批利润翻三倍。升级批量从下一批生效。</p><p>'+(previewFactory?'点年份可以直接跳到对应工厂，切换时车间进度重置。':'点年份查看电池故事。')+'查看弹窗或切到后台时，经营暂停。</p><small>'+$('saveText').textContent+'</small>',
- [[s.muted?'开启音效':'关闭音效',()=>{s.muted=!s.muted;wake();sound();save();settings()}],['查看厂史簿',ledger],['重新开始',()=>dialog('重新开始？','<p>本局资金、工厂、实验发现和交付记录都会清空。</p>',[['保留当前进度',()=>modal.close()],['确认重开',()=>{const muted=s.muted;s=fresh();s.muted=muted;window.dispatchEvent(new Event('labReset'));blocked=false;modal.close();if(previewFactory)loadPreview(0);else{put('saveText','进度自动保存在此浏览器');save();init()}},true]]),true]])
+ dialog('工厂设置','<p>把料盘拖到发亮的送料位，向下扳红色压杆，再向右推绿色推杆装箱。拖动空白处旋转视角，用滚轮或双指缩放。也可以点亮起的部件，或聚焦产线后按空格完成当前一步。建成第二条线后，进接线工位时机器人会接手另一条产线。自动装配升级只缩短机器用时。</p><p>资金按售价扣除成本后结算，每第 8 批利润翻三倍。升级批量从下一批生效。</p><p>'+(previewFactory?'点年份可以直接跳到对应工厂，切换时车间进度重置。':'点年份查看电池故事。')+'查看弹窗或切到后台时，经营暂停。</p><small>'+$('saveText').textContent+'</small>',
+ [[s.muted?'开启音效':'关闭音效',()=>{s.muted=!s.muted;wake();sound();save();settings()}],['查看厂史簿',ledger],['重新开始',()=>dialog('重新开始？','<p>本局资金、接线工位升级、工厂、实验和交付记录都会清空。</p>',[['保留当前进度',()=>modal.close()],['确认重开',()=>{const muted=s.muted;s=Career.restore();s.muted=muted;window.dispatchEvent(new Event('labReset'));blocked=false;modal.close();if(previewFactory)loadPreview(0);else{put('saveText','进度自动保存在此浏览器');save(true);init()}},true]]),true]])
 }
 $('close').onclick=()=>modal.close();
 $('log').onclick=$('ledger').onclick=ledger;
@@ -149,37 +189,45 @@ function sync(){last=performance.now();draw()}
 modal.addEventListener('close',sync);
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden)save();
- else if(!previewFactory&&!blocked){
-  try{const item=JSON.parse(localStorage.getItem(key));if(valid(item)){s=item;init()}}catch{}
- }
- sync()
+ else sync()
 });
-window.addEventListener('pagehide',()=>{if(!document.hidden)save()});
+window.addEventListener('pagehide',()=>save());
 setInterval(()=>{
  const now=performance.now(),dt=Math.min(2,(now-last)/1000);last=now;
- if(!document.hidden&&!modal.open&&!$('book').open&&!s.finished){
+ // 接线时由工位的前台时钟推进另一条线，暂停和收工弹窗不会重复计时。
+ if(!document.hidden&&!modal.open&&!$('book').open&&!s.finished&&s.career.floor&&document.body.dataset.room!=='bench'){
   const event=step(s,dt);
   if(!$('plant').hidden){flash(event);draw()}
  }
 },80);
 setInterval(()=>{if(!document.hidden&&!modal.open)save()},5000);
+function previewStage(i){
+ if(!previewFactory)return;
+ const muted=s.muted;
+ s=Career.attach(fresh(),{day:[1,5,9][i],levels:[[],[3,3,2,2,1,0,0],BenchSim.max][i]},i!==0);
+ s.muted=muted;s.money=5000;s.line=i?'auto':'hand';
+ if(i===2)s.levels=[4,4,2];
+ if(i){s.queue=4;Works.mode(s,false)}
+ window.dispatchEvent(new Event('labReset'));
+ last=performance.now();init()
+}
 function loadPreview(i){
  if(!previewFactory||!eras[i])return;
- const {discoveries,muted}=s;
- s=Object.assign(fresh(),{discoveries,muted});
+ const {discoveries,muted,career}=s;
+ const old=career.bench;
+ s=Career.attach(Object.assign(fresh(),{discoveries,muted}),{day:old.day,levels:old.levels,pieces:career.pieces,handBoxes:career.handBoxes,handCash:career.handCash},true);
  for(let j=0;j<i;j++){s.count=eras[j].goal;advance(s)}
  primePreview();last=performance.now();init()
 }
 function primePreview(){
  const {e,qty,base}=stats(s);
- // 速览补给的资金不计入经营利润。交一批即可换代，仍可留下来继续经营。
- Object.assign(s,{money:Math.max(s.money,500,base*500),count:e.goal-qty,queue:4,auto:true,line:'hand',lot:0,work:0})
+ Object.assign(s,{money:Math.max(s.money,5000,base*500),count:e.goal-qty,queue:4,auto:true,line:'hand',lot:0,work:0})
 }
 if(previewFactory){
- put('benchLink','返回速览');$('benchLink').href='./quick.html';$('benchLink').title='返回试玩升级树';
- put('previewText','速览 · 点年份换厂，交一批换代');
- put('previewLink','正式工厂 →');$('previewLink').href='./index.html';
- put('saveText','快速试玩 · 每代交一批即可换代，切换年份会重置车间');
- $('timeline').setAttribute('aria-label','快速切换车间，切换年份会重置车间');
- loadPreview(0)
-}else init();
+ put('previewLink','正式存档 →');$('previewLink').href='./index.html';
+ $('previewText').hidden=false;put('previewText','快速试玩 · 不存档　／　开通机器人线后，点年份即可切换车间');
+ put('saveText','快速试玩 · 切换年份会重置车间，保留工位等级');
+ $('timeline').setAttribute('aria-label','快速切换年代');
+ previewStage(1);
+ if(!new URLSearchParams(location.search).has('work'))loadPreview(0)
+}else{init();save()}

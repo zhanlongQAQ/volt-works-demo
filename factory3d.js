@@ -24,7 +24,7 @@ function setMode(m){
  if(s.finished){toast('全部交付已完成');return}
  wake();
  if(Works.hand(s)===m)return;
- if(!Works.mode(s,m)){toast('聘请学徒或完成腕表实验，解锁自动生产');return}
+ if(!Works.mode(s,m)){toast('建造机器人线后解锁自动生产');return}
  cancel();save();draw();sound(m?620:480);
  toast(m?'手动生产　上料 → 压装 → 装箱':'已切换到自动生产，当前批次继续装配');
 }
@@ -35,7 +35,7 @@ function uiTick(){
   modeB[0].setAttribute('aria-pressed',String(man));modeB[1].setAttribute('aria-pressed',String(!man));
  }
  txt(modeB[1].querySelector('span'),s.auto?'自动':'自动未解锁');
- modeB[1].title=s.auto?'学徒和产线自动生产':'聘请学徒或完成腕表实验，解锁自动生产';
+ modeB[1].title=s.auto?'机器人自动生产':'建造机器人线后解锁自动生产';
  txt(h1,'单价 '+short(e.sell)+' · 成本 '+short(e.cost)+' · 每'+e.unit+'赚 '+short(v.unit));
  txt(h2,(s.lot?'本批 ':'下批 ')+short(n)+' '+e.unit+' → +'+short(n*v.unit*(x3?3:1))+' 币'+(x3?'（×3）':'')+' · 交付 '+short(s.count)+'/'+short(e.goal));
  if(!toastEl.hidden&&performance.now()>toastUntil)toastEl.hidden=true;

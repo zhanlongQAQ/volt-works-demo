@@ -35,7 +35,7 @@ function discover(s,topic){
  if(!s.discoveries)s.discoveries=[];
  if(s.discoveries.includes(topic))return false;
  s.discoveries.push(topic);
- if(topic==='silver'){unlockAuto(s)}
+ if(topic==='silver'&&!s.career){unlockAuto(s)}
  return true;
 }
 const stats=s=>{

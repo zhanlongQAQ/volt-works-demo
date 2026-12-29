@@ -1,5 +1,5 @@
 'use strict';
-// 接线工位独立记账。前三条等级沿用 0.4 的批头、磁吸、合同顺序。
+// 接线工位从经营账户结算。前三条等级沿用 0.4 的批头、磁吸、合同顺序。
 const BenchSim=(()=>{
  const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
  const times=[10,15,22,32,45],delays=[.45,.33,.23,.14],prices=[3,5,8,12];
@@ -30,9 +30,9 @@ const BenchSim=(()=>{
  node('m3','双头联动',1,60,62.4,3,'一按两颗','拧好一颗后保持按住，批头会自动移到同盒另一端。',['m2']);
  node('p3','总局直供',2,112,87.2,3,'每盒 12 币','签下总局订单，每盒从 8 币涨到 12 币。',['p2']);
  node('t4','长班许可',3,128,15,4,'45 秒','每班延长到 45 秒。随时可以提前收工，保留已赚工钱。',['t3']);
- node('arm','辅助机械臂',4,165,50,4,'自动拧一端','开工后，机械臂会自动拧每盒左端。另一端交给你。',['d3','m3']);
+ node('arm','跟手送件臂',4,95,50,4,'长按连装','按住传送带的任意位置，机械臂把电池盒送到手边，帮你拧左端。松开就停。',['d3','m3']);
  node('rush','密集发货',5,190,85,4,'来货 +50%','相同工时内输送更多电池盒，传送带提速 50%。',['p3']);
- node('auto','全自动工位',6,460,50,5,'自动装配','机械臂接管两端并自动开工。你也能抢先手动完工，每盒额外赚 5 币。',['t4','arm','rush']);
+ node('auto','并联装配头',6,460,50,5,'每次装三盒','长按连续送件，三个批头并排工作，一次交三盒。机器人线照常独立生产。',['t4','arm','rush']);
  const lookup=new Map(nodes.map(n=>[n.id,n]));
  const max=branches.map((_,i)=>nodes.filter(n=>n.track===i).length);
  const owns=(p,n)=>p.levels[n.track]>=n.level;
@@ -54,13 +54,13 @@ const BenchSim=(()=>{
   if(!n||offer(p,n)!=='can')return false;
   p.bank-=n.price;p.levels[n.track]++;return true
  }
- const period=p=>times[p.levels[3]],duration=p=>delays[p.levels[0]],pay=p=>prices[p.levels[2]];
+ const period=p=>times[p.levels[3]],duration=p=>delays[p.levels[0]],pay=p=>Math.round((p.base||3)*prices[p.levels[2]]/3);
  const combo=n=>Math.min(3,Math.floor(n/4));
  function unit(n,x){
   return {n,x,progress:[0,0],sealed:false,miss:false,stamp:0,value:0,tilt:[0,-.044,.035,-.021,.024][n%5]}
  }
  function create(p,gap=.31){
-  return {profile:p,phase:p.levels[6]?'run':'ready',period:period(p),seconds:period(p),good:0,missed:0,streak:0,peak:0,cash:0,
+  return {profile:p,phase:'ready',period:period(p),seconds:period(p),good:0,feed:null,missed:0,streak:0,peak:0,cash:0,
    next:2,dist:0,units:[unit(0,.505),unit(1,.505-gap)]}
  }
  function active(b){return !b.sealed&&!b.miss}
@@ -69,8 +69,9 @@ const BenchSim=(()=>{
   b.progress[k]=Math.min(1,b.progress[k]+dt/(mechanical?.32:duration(s.profile)));
   if(b.progress[k]<1)return;
   if(b.progress[1-k]<1)return 'click';
-  b.sealed=true;b.stamp=1;s.good++;s.streak++;s.peak=Math.max(s.peak,s.streak);
-  b.value=pay(s.profile)+combo(s.streak)+(!mechanical&&s.profile.levels[6]?5:0);
+  b.sealed=true;b.stamp=1;b.qty=s.profile.levels[6]?3:1;
+  s.good+=b.qty;s.streak+=b.qty;s.peak=Math.max(s.peak,s.streak);
+  b.value=(pay(s.profile)+combo(s.streak))*b.qty;
   s.cash+=b.value;
   if(s.phase==='ready')s.phase='run';
   return 'paid'
@@ -79,16 +80,23 @@ const BenchSim=(()=>{
   if(s.phase!=='run')return false;
   s.phase='done';
   const p=s.profile;
-  p.bank+=s.cash;p.best=Math.max(p.best,s.good);p.day++;
+  p.bank+=s.cash;p.best=Math.max(p.best,s.good);p.day++;p.settle?.(s);
   return true
  }
  function step(s,dt,gap,exit){
-  if(s.phase!=='run'||!(dt>0))return;
+  if((s.phase!=='run'&&!(s.phase==='ready'&&s.feed!==null))||!(dt>0))return;
+  const running=s.phase==='run';
   dt=Math.min(s.seconds,dt);
   const p=s.profile,elapsed=s.period-s.seconds;
   const urgent=s.units.some(b=>active(b)&&b.x>exit-.13&&b.x<exit);
   const speed=gap*(p.levels[5]?1.5:1)/(2.85-.84*elapsed/s.period-Math.min(.48,(p.day-1)*.06));
-  const dx=dt*speed*(urgent?.64:1);
+  let dx=dt*speed*(urgent?.64:1);
+  if(s.feed!==null){
+   const next=s.units.find(active);
+   // 送料模式把下一道夹具送到手指所在的导轨位置，再夹紧。
+   const d=next?s.feed-next.x:gap;
+   dx=clamp(d,-dt*gap*4,dt*gap*(p.levels[6]?7:4)*(p.levels[5]?1.5:1))
+  }
   s.dist+=dx;
   let note;
   for(const b of s.units){
@@ -97,6 +105,7 @@ const BenchSim=(()=>{
   }
   while(s.units.length>1&&s.units[0].x>1.33)s.units.shift();
   while(s.units[s.units.length-1].x>=gap-.18)s.units.push(unit(s.next++,s.units[s.units.length-1].x-gap));
+  if(!running)return;
   s.seconds=Math.max(0,s.seconds-dt);
   if(s.seconds<=1e-7){s.seconds=0;finish(s);return 'end'}
   return note

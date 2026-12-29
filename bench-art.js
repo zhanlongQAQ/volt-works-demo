@@ -2,7 +2,8 @@
 // 接线工位原创画面。固定部分先绘入离屏图层，螺丝、夹具、批头和传送带各自运动。
 const BenchArt=(()=>{
  const TAU=Math.PI*2,pi=Math.PI, clamp=BenchSim.clamp;
- let c,L,seed=113;
+ let c,L,seed=113,era=0;
+ const label=()=>['1.5 V','22.5 V','1.55 V','Li-ion','EV','RTG'][era];
  const rng=()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296};
  const ink='#151b19',brass=['#ffe8a0','#d19340','#f9d17b','#98602b'],silver=['#96a3a2','#f2f4e3','#a5b0a9','#697d7e','#3a5053'];
  const enamel=['#526968','#314848','#253e40','#193032'];
@@ -94,7 +95,7 @@ const BenchArt=(()=>{
   rect(-144,-37,288,74,7,null,'#d2a661',1.4);
   circ(-99,0,26,'#f6be5b','#1a2b28',3);lightning(-99,0,.82,'#293d38');
   text('百年电池厂',28,-11,30,'#ffe7b0','center',900);
-  text('VOLT  WORKS   •   1896',28,19,13,'#e2b36c','center',700,'Consolas,monospace');
+  text('VOLT  WORKS   •   '+eras[era].year,28,19,13,'#e2b36c','center',700,'Consolas,monospace');
   bolt(-132,0,5);bolt(132,0,5);end()
  }
  function phone(x,y){
@@ -112,13 +113,13 @@ const BenchArt=(()=>{
   rect(-188,-79,376,159,3,vert(-79,159,['#f2dda8','#ffebbd','#edd6a6']),'#684827',1.3);clean();
   for(let i=0;i<220;i++){circ(rng()*360-180,rng()*145-72,rng()*1.4,'#8453231c')}
   rect(-178,-69,356,139,1,null,'#8254369a',1.4);
-  line(-89,-60,-89,59,'#74563aaa',1.6);phone(-133,-4);
-  text('东街电话局',-70,-41,25,'#392f25','left',900);
+  line(-89,-60,-89,59,'#74563aaa',1.6);if(!era)phone(-133,-4);else{text(String(eras[era].year),-133,-5,20,'#5a4330')}
+  text(eras[era].buyer,-70,-41,23,'#392f25','left',900,font,152);
   text('订  单',153,-41,16,'#a34229','right');
   c.setLineDash([5,4]);line(-70,-20,156,-20,'#856243',1.5);c.setLineDash([]);
-  text('碳锌干电池盒',-70,4,23,'#533c29','left',700);
-  text('1.5 V',156,4,22,'#533c29','right',800,'Consolas,monospace');
-  text('两端固定后交货',-70,41,18,'#8f482b','left');
+  text(eras[era].device,-70,4,22,'#533c29','left',700,font,143);
+  text(label(),156,4,22,'#533c29','right',800,'Consolas,monospace');
+  text(stats(s).qty>1?'每盒交付 '+short(stats(s).qty)+' '+eras[era].unit:'两端固定后交货',-70,41,18,'#8f482b','left');
   rect(-71,-89,109,25,1,'#e8cc8ed1');for(let i=-70;i<36;i+=4)line(i,-88,i+8,-65,'#fff3b652',.75);
   end()
  }
@@ -133,10 +134,10 @@ const BenchArt=(()=>{
     const a=start+i*step;at(0,72,a);line(106,0,i%4===0?92:99,0,i>13?'#bd4226':'#463b2b',i%4===0?3:1.6);end()
    }
    for(let i=0;i<=4;i++){
-    const a=start+i*step*4;text(String(i*.5),Math.cos(a)*81,72+Math.sin(a)*81,13,'#392c21')
+    const a=start+i*step*4;text(String(era?i*25:i*.5),Math.cos(a)*81,72+Math.sin(a)*81,13,'#392c21')
    }
-   text('V',0,13,19,'#3a3429','center',900,'Georgia,serif');
-   text('出 厂 检 测',17,59,15,'#e4cf9f');circ(-51,58,8,ink)
+   text(era?'%':'V',0,13,19,'#3a3429','center',900,'Georgia,serif');
+   text(era?'检 测 进 度':'出 厂 检 测',17,59,15,'#e4cf9f');circ(-51,58,8,ink)
   }else{
    rect(-99,-56,198,86,10);c.clip();
    const a=-2.31+1.48*reading/2;
@@ -271,7 +272,7 @@ function driver(x,y,r,scale,spin,on,cord){
   const {w,cy,bw}=L,k=bw/320;
   const tones=[['#81c5b4','#479988','#257365','#10534d'],['#efce82','#e3a743','#cd8031','#8b4c24'],['#a4c6dc','#668eaa','#476e88','#233e53']];
   const color=tones[b.n%3];
-  at(w*b.x,cy,b.tilt,k);
+  at(w*b.x,cy+(b.lift||0),b.tilt,k);
   if(b.miss)c.globalAlpha=.68;
   shadow(14,12,5);rect(-160,-89,320,184,22,'#162526','#101816',3);clean();
   rect(-158,-82,316,171,18,vert(-85,175,[color[2],color[3]]),ink,3);
@@ -293,7 +294,7 @@ function driver(x,y,r,scale,spin,on,cord){
   }
   rect(-34,-40,68,75,5,'#f4e0a9','#1a2826',2);
   rect(-30,-36,60,67,2,null,'#b09c72',1);lightning(0,-15,.61,'#8f5128');
-  text('1.5 V',0,14,18,'#33291c','center',900,'Consolas,monospace');
+  text(label(),0,14,18,'#33291c','center',900,'Consolas,monospace');
   for(let x of [-39,-27,-15,15,27,39])line(x,59,x+3,53,'#172c2ab0',3.8);
   if(b.sealed){at(0,-3,-.1,1+Math.max(0,b.stamp-.8)*2);rect(-50,-22,100,44,8,'#dcfbd7','#0b5341',4);text('合  格',0,0,23,'#155d4d');end()}
   end()
@@ -312,7 +313,7 @@ function driver(x,y,r,scale,spin,on,cord){
    text(rem.toFixed(1)+' s',g+b1/2,sy-6,mx,timeColor,'center',900,'Consolas,monospace',b1*.85);
    const bar=(b1-46)/12;
    for(let j=0;j<12;j++)rect(g+21+j*bar,sy+23,bar*.8,6,1,j<Math.ceil(rem/state.period*12)?timeColor:'#485758');
-   text(state.cash+' 币',g+b1+b2/2,sy,mx*.91,'#ffd275','center',850,font,b2*.76);
+   text(short(state.cash)+' 币',g+b1+b2/2,sy,mx*.91,'#ffd275','center',850,font,b2*.76);
    text('合格 '+state.good,g+b1+b2+b3/2,sy-14,mx*.72,'#fff1cc','center',800,font,b3*.8);
    text(state.streak+' 连击',g+b1+b2+b3/2,sy+17,mx*.58,'#eec771','center',650,font,b3*.75);
    return
@@ -326,7 +327,7 @@ function driver(x,y,r,scale,spin,on,cord){
   end();
   at(g+b1+b2*.5,sy,0,Math.min(sc,b2/242));
   circ(-77,0,23,'#95602c','#0c1615',2);circ(-77,-3,22,vert(-25,44,brass),'#eeb753',2);circ(-77,-3,17,null,'#aa6824',2);lightning(-77,-3,.56,'#875223');
-  text('本班工钱',-37,-16,17,'#e5cea3','left');text(state.cash+' 币',-39,13,31,'#ffcd69','left',900,font,135);
+  text('本班工钱',-37,-16,17,'#e5cea3','left');text(short(state.cash)+' 币',-39,13,31,'#ffcd69','left',900,font,135);
 
   end();
   at(g+b1+b2+b3*.5,sy,0,Math.min(sc,b3/234));
@@ -380,7 +381,7 @@ function layout(ww,hh){
  }
  function point(b,i){
   const q=L.bw/320,x=(i?88:-88)*q,y=-3*q;
-  return {x:b.x*L.w+x*Math.cos(b.tilt)-y*Math.sin(b.tilt),y:L.cy+x*Math.sin(b.tilt)+y*Math.cos(b.tilt)}
+  return {x:b.x*L.w+x*Math.cos(b.tilt)-y*Math.sin(b.tilt),y:L.cy+(b.lift||0)+x*Math.sin(b.tilt)+y*Math.cos(b.tilt)}
  }
  function hint(state,v){
   const {w,h,small,bh,cy,top,side}=L;
@@ -404,10 +405,10 @@ function layout(ww,hh){
   for(let x of [-bw/2+16,bw/2-16])bolt(x,0,4.4,x);
   const fee=BenchSim.pay(state.profile)+BenchSim.combo(state.streak+1);
   const one=state.units.some(b=>b.progress.some(t=>t===1));
-  const main=v.tour?'自动演示 ×4':live&&state.profile.levels[6]?'自动装配 · 手动收尾 +5 币':live&&state.profile.levels[4]?'左边交给机械臂，拧右边！':live?(v.notice|| (state.seconds<state.period*.27?'最后几秒，盯紧这盒！':state.streak>=4?'连续交货 · 奖励生效':'传送带开动了')):one?'再拧紧另一颗':'按住螺丝，拧紧两端';
+  const main=v.tour?'自动演示 ×4':state.profile.levels[4]?(state.feed===null?'长按传送带，自动送到手边':state.profile.levels[6]?'三头并联 · 每次交 3 盒':'持续按住 · 连续装配'):live?(v.notice|| (state.seconds<state.period*.27?'最后几秒，盯紧这盒！':state.streak>=4?'连续交货 · 奖励生效':'传送带开动了')):one?'再拧紧另一颗':'按住螺丝，拧紧两端';
   text(main,0,-13,small?25:26,'#ffdfa0','center',850,font,bw-53);
-  const target=!state.profile.levels[3]&&state.profile.bank<9;
-  const sub=live?(target?(state.profile.bank+state.cash>=9?'收工可升到 15 秒  ·  继续赚':'再赚 '+(9-state.profile.bank-state.cash)+' 币  ·  解锁 15 秒'):'每盒 +'+fee+' 币   ·   漏件 '+state.missed+' 盒'):'首盒不计时  ·  每盒 +'+fee+' 币';
+  const target=!era&&!state.profile.levels[3]&&state.profile.bank<9;
+  const sub=live?(target?(state.profile.bank+state.cash>=9?'收工可升到 15 秒  ·  继续赚':'再赚 '+Math.ceil(9-state.profile.bank-state.cash)+' 币  ·  解锁 15 秒'):'每盒 +'+short(fee)+' 币   ·   漏件 '+state.missed+' 盒'):'首盒不计时  ·  每盒 +'+short(fee)+' 币';
   text(sub,0,17,small?20:18,'#c8e5ce','center',650,font,bw-44);
   end();
   if(small&&L.low>338){
@@ -415,7 +416,7 @@ function layout(ww,hh){
    at(w/2,y);
    panel(-258,-34,516,68,12,['#475752','#35403b','#282f28']);
    bolt(-238,0,6);bolt(238,0,6);
-   text(ready?'指尖按住黄圈，亮绿灯后换下一颗':'连交 4 盒加薪，漏件会中断连击',0,0,23,'#ffedca','center',800,font,445);end()
+   text(state.profile.levels[4]?'按住任意位置送件，左右滑动调整落点':ready?'指尖按住黄圈，亮绿灯后换下一颗':'连交 4 盒加薪，漏件会中断连击',0,0,23,'#ffedca','center',800,font,445);end()
   }
  }
  function layer(fn){
@@ -424,7 +425,8 @@ function layout(ww,hh){
   c=cv.getContext('2d');c.scale(L.d,L.d);c.lineJoin=c.lineCap='round';fn();c=prev;return cv
  }
  let back,front;
- function resize(canvas,ww,hh){
+ function resize(canvas,ww,hh,i=0){
+  era=i;
   L=layout(ww,hh);seed=113;
   L.d=clamp(L.scale*Math.min(devicePixelRatio,2),.85,1.7);
   const scale=L.scale;
@@ -465,9 +467,9 @@ function layout(ww,hh){
   for(const p of v.effects){
    at(p.x,p.y);c.globalAlpha=clamp(p.life*2.3,0,1);
    if(p.label){
-    shadow(5,4);const tw=p.label.length*22+36;
+    shadow(5,4);const tw=Math.min(p.label.length*20+36,L.w*.4);
     rect(-tw/2,-21,tw,42,14,p.bad?'#972e1d':'#145748',ink,2);clean();
-    text(p.label,0,0,25,p.bad?'#ffe3ac':'#ffec93')
+    text(p.label,0,0,25,p.bad?'#ffe3ac':'#ffec93','center',850,font,tw-17)
    }else{
     line(0,0,-p.dx*.04,-p.dy*.04,p.col,p.size)
    }
