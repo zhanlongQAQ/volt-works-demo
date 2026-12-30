@@ -21,8 +21,9 @@
  <button id="fieldbook">研发室　0/6</button>
 </div>
 <div id="bay" hidden>
-<nav id="rail" aria-label="接线工位">
- <button id="exitBay">← 返回厂区</button><b id="brand">01　手动接线</b>
+<nav id="rail" aria-label="生产工位">
+ <button id="exitBay">← 返回厂区</button><b id="brand">01　手动接线</b><select id="stationPick" hidden aria-label="试玩切换工位"></select>
+ <button id="assistBtn" hidden aria-pressed="true">联动开</button>
  <button id="treeBtn">升级树 <span id="balance"></span></button>
 
  <button id="stop" disabled>提前收工</button>
@@ -54,7 +55,7 @@
  <div role="status" id="status"></div>
 </main>
 <dialog id="menu" aria-labelledby="pauseHeading">
- <div class="bar"><span>百年电池厂　/　接线工位</span><b id="day"></b></div>
+ <div class="bar"><span id="pauseBrand">百年电池厂　/　接线工位</span><b id="day"></b></div>
  <div class="paper">
   <h1 id="pauseHeading"></h1>
   <div id="content"></div>
@@ -71,7 +72,7 @@
   <div class="wallet"><span>共用资金</span><b id="funds"></b></div>
  </header>
  <div id="presets" hidden>
-   <strong>快速试玩</strong>
+   <button id="tryStations" title="从动力电池开始，随时切换六种工位">六代工位</button>
    <div id="levels"><button data-stage="0">开局</button><button data-stage="1">双线</button><button data-stage="2">满级</button></div>
    <span class="trialNote">随时切换 · 不写正式存档</span>
    <button id="tour">看演示 ×4</button>
@@ -79,12 +80,12 @@
  <div class="treebody">
   <section id="board" aria-label="升级路线">
     <div id="paths"></div><div id="tech"></div>
-    <div class="rootNode">接线台</div>
+    <div class="rootNode" id="treeRoot">接线台</div>
     <div id="progress"></div>
   </section>
   <aside class="spec">
    <div class="metrics">
-    <div>班次时长<b id="length"></b></div><div>单颗用时<b id="bit"></b></div><div>每盒工钱<b id="rate"></b></div>
+    <div>班次时长<b id="length"></b></div><div><span id="toolLabel">单颗用时</span><b id="bit"></b></div><div><span id="payLabel">每盒工钱</span><b id="rate"></b></div>
    </div>
    <div class="blueprint">
     <span id="branch"></span><div id="diagram"></div>
@@ -137,7 +138,7 @@
  <div id="previewText" hidden>快速试玩 · 不存档</div>
  <section id="dispatch">
    <div class="workIntro">
-    <div id="benchIcon" aria-hidden="true">
+    <div id="benchIcon" aria-hidden="true"><canvas id="productArt" hidden></canvas>
      <svg viewBox="0 0 360 228" xmlns="http://www.w3.org/2000/svg">
       <defs>
        <linearGradient id="shell" x2=".3" y2="1"><stop stop-color="#ffdb7e"/><stop offset="1" stop-color="#d69038"/></linearGradient>
@@ -169,7 +170,7 @@
    </div>
    <button id="research"><b id="currentExp"></b><span id="currentGift"></span><i>去实验 →</i></button>
    <div id="construction">
-    <div class="buildText"><small>02　机器人产线</small><h2>开出第二条线</h2><p>你继续拧螺丝，机器人同时接单、装配、交货。</p></div>
+    <div class="buildText"><small>02　机器人产线</small><h2>开出第二条线</h2><p>你继续操作工位，机器人同时接单、装配、交货。</p></div>
     <div id="buildMeter"><span id="goalTool"></span><span id="goalCash"></span><div class="track"><div id="cashbar"></div></div></div>
     <button id="build">建造 · 24 币</button>
    </div>
@@ -204,7 +205,7 @@
  </section>
  </div>
  </div>
- <footer><span id="saveText">进度自动保存在此浏览器</span><span>试玩版 0.7　·　金额、客户与产能均为游戏设定</span></footer>
+ <footer><span id="saveText">进度自动保存在此浏览器</span><span>试玩版 0.8　·　金额、客户与产能均为游戏设定</span></footer>
 </main>
 <dialog id="dialog"><div class="line"><h2 id="heading"></h2><button id="close" aria-label="关闭">×</button></div><div id="body"></div><div id="options"></div></dialog>
 </div>
@@ -219,8 +220,8 @@
  <p>碳锌电池和锂离子电池参考 OpenStax 与美国能源部资料。串并联模型使用四枚相同的理想电芯。2088 年为科幻设定，热电效应参考 NASA 资料。</p><p>其他资料来自氧化银电池技术手册、IEEE Spectrum 的早期晶体管收音机史料，以及 OpenStax 的电化学与电路教材。经营奖励是游戏规则。</p>
  </details>
 </dialog>
-<script src="./engine.js"></script><script src="./bench-logic.js"></script><script src="./career.js"></script><script src="./art.js"></script><script src="./main.js"></script>
-<script src="./vendor/three.min.js"></script><script src="./factory3d.js"></script><script src="./bench-art.js"></script><script src="./tree.js"></script><script src="./bench.js"></script>
+<script src="./engine.js"></script><script src="./bench-logic.js"></script><script src="./stations.js"></script><script src="./career.js"></script><script src="./art.js"></script><script src="./main.js"></script>
+<script src="./vendor/three.min.js"></script><script src="./factory3d.js"></script><script src="./station-art.js"></script><script src="./bench-art.js"></script><script src="./tree.js"></script><script src="./bench.js"></script>
 <script src="./silver.js"></script><script src="./radio.js"></script><script src="./research.js"></script><script src="./museum.js"></script>
 </body>
 </html>

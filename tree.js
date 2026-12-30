@@ -23,21 +23,34 @@ const BenchTree=(()=>{
  const pos=n=>n?{x:n.x,y:[5,20,37.5,55,72.5,90][n.row]}:{x:50,y:5};
  let selected='t1',getState,api,preview;
  const buttons=new Map();
+ const parts={
+  d1:['快检夹具'],d2:['高速检测'],d3:['伺服检测'],
+  m1:['辅助定位','扩大容差','提高放置、推入和路径操作的容错范围。'],
+  m2:['精准定位','自动吸附','更远就能对准电池座、滑轨或焊位。'],
+  m3:['动作联动','抓住即跟随','按住起始部件即可自动完成后续动作，串联检验仍需找出反装的电芯。'],
+  arm:['自动送件臂','长按连装','按住工作台任意位置，机械臂执行本工位的操作并连续送件。松开停止送料。'],
+  rush:['密集发货','换件 +50%','验收后更快送入下一批，换件用时从 0.30 秒减至 0.20 秒。'],
+  auto:['并联装配头','一次交三批','长按连续送件，每次验收三批。机器人线独立生产。'],
+  t1:['弹性排班','15 秒','每班从 10 秒延长到 15 秒，多接几批订单。']
+ };
+ const modern=()=>!!getState().s.job;
+ const title=n=>modern()&&parts[n.id]?parts[n.id][0]:n.title;
  function effect(p,n){
   switch(n.track){
    case 0:return Number(S.duration(p,n.level).toFixed(3))+' 秒';
-   case 2:return '每盒 '+short(S.pay(p,n.level))+' 币';
+   case 2:return (modern()?'每批 ':'每盒 ')+short(S.pay(p,n.level))+' 币';
    case 3:return S.period(p,n.level)+' 秒';
-   default:return n.brief
+   default:return (modern()&&parts[n.id]?.[1])||n.brief
   }
  }
  function renderGraph(p){
   const links=[];
   for(const n of S.nodes){
    const state=S.offer(p,n),b=buttons.get(n.id),pt=pos(n);
+   b.querySelector('b').textContent=title(n);
    b.querySelector('small').textContent=effect(p,n);
    b.className='tech '+state;b.setAttribute('aria-pressed',String(selected===n.id));
-   b.title=n.title+' · '+effect(p,n)+' · '+(state==='owned'?'已装配':n.price+' 币');
+   b.title=title(n)+' · '+effect(p,n)+' · '+(state==='owned'?'已装配':n.price+' 币');
    b.setAttribute('aria-label',b.title);
    b.querySelector('.cost').innerHTML=(state==='locked'?mark.locked:'')+(state==='owned'?mark.owned+' 已装配':n.price+' 币');
    for(const pr of n.need.length?n.need:['']){
@@ -53,12 +66,15 @@ const BenchTree=(()=>{
  }
  function render(){
   const {p,s,owner}=getState(),n=S.lookup.get(selected),state=S.offer(p,n),run=s.phase==='run';
-  const done=s.phase==='done';
-  $('treeSub').textContent=preview?'快速试玩　/　不存档':'厂区　/　接线工位';
+  const done=s.phase==='done',task=Stations.specs[s.era],job=!!s.job;
+  $('treeRoot').textContent=job?task.name:'接线台';
+  $('toolLabel').textContent=job?'验收用时':'单颗用时';
+  $('payLabel').textContent=job?'每批工钱':'每盒工钱';
+  $('treeSub').textContent=preview?'快速试玩　/　不存档':'厂区　/　'+task.name;
   $('funds').textContent=short(p.bank)+' 币';
-  $('result').innerHTML=done?'<b>第 '+(p.day-1)+' 班　+'+short(s.cash+s.botCash)+' 币</b><span>接线 +'+short(s.cash)+'　机器人 +'+short(s.botCash)+'　最高 '+s.peak+' 连</span>':
-   run?'<b>已暂停　剩 '+s.seconds.toFixed(1)+' 秒</b><span>本班待结算 '+short(s.cash)+' 币</span>':'<b>第 '+p.day+' 班</b><span>交货纪录 '+p.best+' 盒</span>';
-  $('treeTitle').textContent=done?'接线 '+s.good+' 盒':'工位升级树';
+  $('result').innerHTML=done?'<b>第 '+(p.day-1)+' 班　+'+short(s.cash+s.botCash)+' 币</b><span>手动 +'+short(s.cash)+'　机器人 +'+short(s.botCash)+'　最高 '+s.peak+' 连</span>':
+   run?'<b>已暂停　剩 '+s.seconds.toFixed(1)+' 秒</b><span>本班待结算 '+short(s.cash)+' 币</span>':'<b>第 '+p.day+' 班</b><span>交货纪录 '+p.best+' 批</span>';
+  $('treeTitle').textContent=done?(job?task.name+' '+s.good+' 批':'接线 '+s.good+' 盒'):'工位升级树';
   $('factory').textContent=run?'结算回厂区 ←':'← 返回厂区';
   const build=$('buildNow');
   build.hidden=owner.career.floor||run;
@@ -66,10 +82,12 @@ const BenchTree=(()=>{
   build.textContent=!Career.equipped(owner)?'先装一项升级':p.bank<Career.cost?'建线差 '+Math.ceil(Career.cost-p.bank)+' 币':'建机器人线 · 24 币';
   $('progress').textContent=p.levels.reduce((a,b)=>a+b,0)+' / '+S.nodes.length;
   $('length').textContent=S.period(p)+' 秒';$('bit').textContent=Number(S.duration(p).toFixed(3))+' 秒';$('rate').textContent=short(S.pay(p))+' 币';
-  $('branch').textContent=n.name+'  /  '+String(n.level).padStart(2,'0');
-  $('diagram').innerHTML=drawing(n);$('choice').textContent=n.title;$('gain').textContent=effect(p,n);
-  $('meaning').textContent=n.track===2?'提高接线单价。这项合同下，每盒可赚 '+short(S.pay(p,n.level))+' 币，另算连击。':
+  $('branch').textContent=(job&&n.track===1?'定位':n.name)+'  /  '+String(n.level).padStart(2,'0');
+  $('diagram').innerHTML=drawing(n);$('choice').textContent=title(n);$('gain').textContent=effect(p,n);
+  $('meaning').textContent=n.track===2?'提高工位单价。这项合同下，每批可赚 '+short(S.pay(p,n.level))+' 币，另算连击。':
    n.track===3&&p.has('lithium')?'本级工时 '+S.period(p,n.level)+' 秒，已计入续航电源的 3 秒加成。':
+   job&&n.track===0?'本级单批验收时间 '+effect(p,n)+'。'+(p.has('pack')?'已计入并联驱动加成。':'')+'操作用时取决于你自己。':
+   job&&parts[n.id]?.[2]?parts[n.id][2]:
    n.track===0&&p.has('pack')?'并联驱动已生效，装上这一级批头后单颗用时 '+effect(p,n)+'。':n.desc;
   const parents=n.need.map(id=>S.lookup.get(id));
   $('requires').replaceChildren();
@@ -89,8 +107,8 @@ const BenchTree=(()=>{
   $('safety').textContent=preview?'切换阶段会重置试玩进度':!api.saved()?'当前无法保存进度':owner.career.floor?'两线共用资金 · 机器人每交一批也计连击':'买一项升级，再攒 24 币建机器人线';
   const split=done&&owner.career.floor;
   $('safety').classList.toggle('splitPay',split);
-  if(split)$('safety').textContent='接线 +'+short(s.cash)+'　机器人 +'+short(s.botCash);
-  if(!build.hidden&&!build.disabled)$('safety').textContent='现在可以建第二条线，接线时机器人也会交货。';
+  if(split)$('safety').textContent='手动 +'+short(s.cash)+'　机器人 +'+short(s.botCash);
+  if(!build.hidden&&!build.disabled)$('safety').textContent='现在可以建第二条线，操作时机器人也会交货。';
   renderGraph(p)
  }
  function select(id){selected=id;render()}

@@ -71,6 +71,10 @@ const BenchSim=(()=>{
   b.progress[k]=Math.min(1,b.progress[k]+dt/(mechanical?.32:duration(s.profile)));
   if(b.progress[k]<1)return;
   if(b.progress[1-k]<1)return 'click';
+  return accept(s,b)
+ }
+ function accept(s,b){
+  if(s.phase==='done'||!s.units.includes(b)||!active(b))return;
   b.sealed=true;b.stamp=1;b.qty=s.profile.levels[6]?3:1;
   s.good+=b.qty;s.streak+=b.qty;s.peak=Math.max(s.peak,s.streak);
   b.value=(pay(s.profile)+combo(s.streak,s.profile))*b.qty;
@@ -89,6 +93,11 @@ const BenchSim=(()=>{
   if((s.phase!=='run'&&!(s.phase==='ready'&&s.feed!==null))||!(dt>0))return;
   const running=s.phase==='run';
   dt=Math.min(s.seconds,dt);
+  if(s.job){
+   s.seconds=Math.max(0,s.seconds-dt);
+   if(s.seconds<=1e-7){s.seconds=0;finish(s);return 'end'}
+   return
+  }
   const p=s.profile,elapsed=s.period-s.seconds;
   const urgent=s.units.some(b=>active(b)&&b.x>exit-.13&&b.x<exit);
   const speed=gap*(p.levels[5]?1.5:1)/(2.85-.84*elapsed/s.period-Math.min(.48,(p.day-1)*.06));
@@ -112,6 +121,6 @@ const BenchSim=(()=>{
   if(s.seconds<=1e-7){s.seconds=0;finish(s);return 'end'}
   return note
  }
- return {clamp,profile,branches,nodes,lookup,max,missing,owns,offer,create,upgrade,period,duration,pay,combo,active,turn,step,finish};
+ return {clamp,profile,branches,nodes,lookup,max,missing,owns,offer,create,upgrade,period,duration,pay,combo,unit,accept,active,turn,step,finish};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=BenchSim;

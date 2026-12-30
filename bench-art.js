@@ -332,17 +332,26 @@ function driver(x,y,r,scale,spin,on,cord){
   end();
   at(g+b1+b2+b3*.5,sy,0,Math.min(sc,b3/234));
   text('合格',-85,0,21,'#d4ddcc');
-  const str=('00'+state.good).slice(-2);
-  for(let j=0;j<2;j++){
-   const x=-49+j*39;rect(x,-25,36,50,4,vert(-25,50,['#937858','#fff0c7','#d6c49d']),'#020805',2);
-   text(str[j],x+18,2,38,'#2c312d','center',900,'Consolas,monospace');
-   line(x,0,x+36,0,'#5a492a9c',1.4)
+  const str=String(state.good).padStart(2,'0'),slot=78/str.length;
+  for(let j=0;j<str.length;j++){
+   const x=-49+j*slot;rect(x,-25,slot-3,50,4,vert(-25,50,['#937858','#fff0c7','#d6c49d']),'#020805',2);
+   text(str[j],x+(slot-3)/2,2,Math.min(slot+3,38),'#2c312d','center',900,'Consolas,monospace');
+   line(x,0,x+slot-3,0,'#5a492a9c',1.4)
   }
   text(state.streak+' 连',73,0,20,state.streak?'#ffcb64':'#9db1a6','center',750,font,64);
   end()
  }
+ const stations=StationIllustrator({at,end,circ,rect,vert,hor,poly,text,line,arc,panel,shadow,clean,lightning,ctx:()=>c});
+ function sample(canvas,i){
+  const oldC=c,oldL=L;
+  canvas.width=680;canvas.height=352;canvas.dataset.era=String(i);
+  c=canvas.getContext('2d');L={d:1};c.translate(340,176);c.lineCap=c.lineJoin='round';
+  stations.sample(i);c=oldC;L=oldL
+ }
  function base(){
   const {w,h,top,cy,bh,bw,side,low,small,m,button}=L;
+  if(era)stations.background(L,era);
+  else{
   wood();
   const space=cy-bh/2-20-top;
   const factor=Math.min(space/126,(w*.33)/302,1.17);
@@ -350,13 +359,14 @@ function driver(x,y,r,scale,spin,on,cord){
   if(L.tall){namePlate(w*.292,py,1.09);tray(w*.79,py,1.12)}
   else{namePlate(w*.152,py,factor*.78);tray(w*.853,py,factor*.94)}
   track();
+  }
 
   shadow(16,6);rect(-12,-10,w+24,top+1,6,'#131d1f');clean();
   rect(-1,-4,w+2,top-8,0,vert(0,top,['#4f6261','#304647','#273839','#1a2d30']),'#0a1414',3);
   line(0,2,w,2,'#b9bba277',2);line(0,top-11,w,top-11,'#65797a',2);
   rect(0,top-8,w,5,0,'#ac7135');
   for(const x of [12,w-12])for(const y of [13,top-22])bolt(x,y,4,x/22);
-  if(low>295){
+  if(!era&&low>295){
    const z=Math.min(w*.002,1);
    at(w*.5,h-44,0,z);
    for(let i of [-1,1]){line(i*113,0,i*168,0,'#f3c39375',2)}
@@ -438,6 +448,7 @@ function layout(ww,hh){
   canvas.width=Math.round(L.w*L.d);canvas.height=Math.round(L.h*L.d);
   c=canvas.getContext('2d',{alpha:false});c.lineJoin=c.lineCap='round';c.scale(L.d,L.d);
   back=layer(base);
+  if(era){front=null;return L}
   front=layer(()=>{
    const {w,h,cy,side,bh}=L;
    for(let i of [-1,1]){
@@ -450,7 +461,10 @@ function layout(ww,hh){
  }
  function draw(state,v){
   const {w,h,cy,bw,bh,side}=L;
-  c.drawImage(back,0,0,w,h);tread(state.dist*w);
+  c.drawImage(back,0,0,w,h);
+  if(state.job)stations.draw(L,state,v);
+  else{
+  tread(state.dist*w);
   at(0,0);rect(side-10,cy-bh/2,w-2*side+20,bh,0);c.clip();
   for(const b of state.units){
    if(b.x*w+bw/2<side-15||b.x*w-bw/2>w-side+15)continue;
@@ -464,6 +478,7 @@ function layout(ww,hh){
   hint(state,v);
   if(v.arm)gantry(v.arm,v.t);
   if(v.visible)driver(...handle,false);
+  }
   for(const p of v.effects){
    at(p.x,p.y);c.globalAlpha=clamp(p.life*2.3,0,1);
    if(p.label){
@@ -477,5 +492,5 @@ function layout(ww,hh){
   }
   hud(state)
  }
- return {resize,draw,point,layout}
+ return {resize,draw,point,layout,sample}
 })();

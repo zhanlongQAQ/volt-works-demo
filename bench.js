@@ -1,8 +1,8 @@
 'use strict';
 (()=>{
  const $=id=>document.getElementById(id),canvas=document.querySelector('#desk canvas'),menu=$('menu');
- const S=BenchSim,A=BenchArt,preview=previewFactory;
- let active=false,profile,tour=false;
+ const S=BenchSim,A=BenchArt,J=Stations,preview=previewFactory;
+ let active=false,profile,tour=false,assistEnabled=true;
  const busy=()=>!active||menu.open||$('tree').open;
  function syncAudio(){
   $('audio').classList.toggle('mute',profile.muted);
@@ -48,6 +48,7 @@
   v.notice=t;v.noticeLeft=seconds;$('status').textContent=t
  }
  function release(){
+  J.up(session);
   held=keyHold=false;pid=null;v.target=null;moveFirst=null;stopDrive()
  }
  function home(){
@@ -57,6 +58,7 @@
  function size(){
   if(!active)return;
   release();L=A.resize(canvas,innerWidth,Math.max(1,innerHeight-$('rail').offsetHeight-$('parallel').offsetHeight),s.i);home();
+  if(session?.job){v.effects=[];A.draw(session,v);return}
   if(session){
    v.arm=null;
    // 调整可见间隔时锚定当前最靠右的未交付件，已经进站的货物不能重叠。
@@ -68,16 +70,33 @@
    v.effects=[];A.draw(session,v)
   }
  }
+ function refreshAssist(){
+  const b=$('assistBtn');
+  b.hidden=!session.job||tour||profile.levels[1]<3;
+  session.guided=assistEnabled;
+  b.textContent=assistEnabled?'联动开':'联动关';
+  b.setAttribute('aria-pressed',String(assistEnabled));
+  b.title=assistEnabled?'关闭辅助，亲手完成每一步':'开启辅助，按住连续操作'
+ }
+ $('assistBtn').onclick=()=>{
+  release();assistEnabled=!assistEnabled;refreshAssist();
+  canvas.focus({preventScroll:true})
+ };
  function rail(){
+  refreshAssist();
   put('balance',short(profile.bank)+' 币');
   $('stop').disabled=session.phase!=='run';
-  $('brand').textContent=tour?'自动演示 ×4':(preview?'试玩　':'')+'01　'+eras[s.i].year+' 接线台'
+  $('brand').textContent=tour?'自动演示 ×4':(preview?'试玩　':'')+'01　'+eras[s.i].year+' '+J.specs[s.i].name;
+  $('stationPick').value=String(s.i)
  }
  function start(){
-  release();session=S.create(profile,L.gap);session.botCash=0;session.botLots=0;session.era=s.i;last=performance.now();home();
+  release();session=S.create(profile,L.gap);session.botCash=0;session.botLots=0;session.era=s.i;session.qty=stats(s).qty;J.reset(session);last=performance.now();home();
   v.volts=0;v.notice='';v.noticeLeft=0;v.effects=[];v.lastGood=-5;v.idle=0;
   v.tour=tour;v.arm=null;rail();
-  $('status').textContent=profile.levels[4]?'按住传送带连续接线':'按住接线柱拧紧，首盒不计时';
+  const task=J.specs[s.i];
+  $('pauseBrand').textContent='百年电池厂　/　'+task.name;
+  canvas.setAttribute('aria-label',task.name+'。'+task.hint+'。按住空格辅助操作，P 暂停。');
+  $('status').textContent=s.i?task.hint:profile.levels[4]?'按住传送带连续接线':'按住接线柱拧紧，首盒不计时';
   kick()
  }
  function points(){
@@ -113,9 +132,25 @@
   const b=canvas.getBoundingClientRect();
   return {x:(e.clientX-b.left)*L.w/b.width,y:(e.clientY-b.top)*L.h/b.height,touch:e.pointerType!=='mouse'}
  }
+ function respond(ev){
+  const j=session.job;
+  if(ev==='pick')blip(390,580,.09,.04,'triangle');
+  if(ev==='lock'||ev==='weld'){
+   const a=j.i===4?j.path[j.hits-1]:J.tip(session),f=J.frame(L);
+   burst(f.x+a.x*f.k,f.y+a.y*f.k,false);
+   blip([0,560,1100,380,720,470][j.i]+j.hits*95,ev==='weld'?1260:210,.095,.049,'triangle');
+   $('status').textContent=ev==='lock'?J.specs[j.i].success:'焊位 '+j.hits+' / 4';
+  }
+  if(j.warn)$('status').textContent=j.error
+ }
  function move(e){
   if(busy()||tour||e.isPrimary===false||(pid!==null&&pid!==e.pointerId)||keyHold)return;
   pt=pos(e);focus=null;v.visible=true;
+  if(session.job){
+   if(held)respond(J.move(session,J.local(L,pt)));
+   canvas.style.cursor=held?'grabbing':s.i===4?'crosshair':s.i===1?'pointer':'grab';
+   return
+  }
   if(!held&&Math.abs(pt.y-L.cy)>L.bh*.65){home();return}
   if(moveFirst&&Math.hypot(moveFirst.x-pt.x,moveFirst.y-pt.y)>L.bw*.12)moveFirst=null;
   if(v.target){
@@ -132,12 +167,23 @@
   if(busy()||tour||session.phase==='done'||e.button!==0||!e.isPrimary||pid!==null||keyHold)return;
   e.preventDefault();soundReady();canvas.focus({preventScroll:true});pid=e.pointerId;held=true;moveFirst=null;
   try{canvas.setPointerCapture(pid)}catch{}
+  if(session.job){
+   pt=pos(e);canvas.style.cursor='grabbing';
+   const action=J.down(session,J.local(L,pt));
+   if(profile.levels[4]&&session.guided)session.job.warn=0;
+   respond(action);
+   return
+  }
   move(e);
   if(!v.target&&!profile.levels[4]&&session.phase==='ready')$('status').textContent='先拧中间这盒的两个接线柱'
  });
  canvas.addEventListener('pointermove',move);
  for(const evt of ['pointercancel','pointerup','lostpointercapture'])canvas.addEventListener(evt,e=>{
   if(pid!==e.pointerId)return;
+  if(session.job){
+   if(evt==='pointerup')respond(J.move(session,J.local(L,pos(e))));
+   release();canvas.style.cursor='';return
+  }
   const a=v.target;
   if(a&&a.b.progress[a.k]<.99&&session.phase==='ready')$('status').textContent='继续按住，等绿色对勾出现';
   release()
@@ -154,7 +200,11 @@
   if(busy()||e.repeat)return;
   if(e.key==='Escape'){e.preventDefault();window.leaveWork();return}
   if(e.key.toLowerCase()==='p'){e.preventDefault();pause();return}
-  if(tour||pid!==null||e.target.tagName==='BUTTON')return;
+  if(tour||pid!==null||['BUTTON','SELECT'].includes(e.target.tagName))return;
+  if(session.job){
+   if(e.code==='Space'||e.key==='Enter'){e.preventDefault();soundReady();keyHold=true}
+   return
+  }
   if(['ArrowRight','ArrowLeft'].includes(e.key)){
    e.preventDefault();release();choose(e.key==='ArrowRight'?1:-1)
   }
@@ -174,6 +224,7 @@
   const x=S.clamp(b.x*L.w,L.side+90,L.w-L.side-90);
   v.effects.push({x,y:L.cy-L.bw*.19,dx:0,dy:-125,label:(b.qty===3?'×3　':'')+'+'+short(b.value)+' 币',life:profile.levels[4]?.72:1.02});
   if(session.good===b.qty)rail();
+  if(session.job){say(J.specs[s.i].success+' · 已交 '+session.good+' 批');return}
   say(session.good===1?'开工！跟上下一盒':session.streak%4===0&&session.streak<=12?'连交 '+session.streak+' 盒，工钱上涨！':'合格 · 已交 '+session.good+' 盒',1.4)
  }
  function robot(dt){
@@ -225,6 +276,16 @@
   v.t+=dt;v.idle+=dt;
   if((v.noticeLeft-=dt)<=0)v.notice='';
   robot(session.phase==='run'?Math.min(session.seconds,dt):dt);
+  if(session.job){
+   if(S.step(session,dt,L.gap,L.exit)==='end'){settle();return}
+   const result=J.tick(session,dt,held||keyHold,tour||keyHold);
+   if(result==='paid'){
+    const b=session.units[0];paid(b);
+    if(!profile.levels[4]||!session.guided)keyHold=false;
+    burst(L.w/2,L.cy,true)
+   }else if(result)respond(result);
+   effects(dt);return
+  }
   if(profile.levels[4]){
    const x=held&&pt?pt.x:L.w*.60;
    session.feed=(held||tour||keyHold)?S.clamp((x-L.bw*.275)/L.w,(L.side+L.bw*.32)/L.w,L.exit-.02):null;
@@ -268,6 +329,9 @@
   const fraction=v.target||reduced?1:1-Math.exp(-40*dt);
   v.tool.x+=(aim.x-v.tool.x)*fraction;v.tool.y+=(aim.y-v.tool.y)*fraction;
   v.volts+=((v.t-v.lastGood<1.23?(s.i?2:1.5):0)-v.volts)*(1-Math.exp(-10*dt));
+  effects(dt)
+ }
+ function effects(dt){
   for(const fx of v.effects){fx.life-=dt;fx.x+=fx.dx*dt;fx.y+=fx.dy*dt;if(!fx.label)fx.dy+=410*dt}
   v.effects=v.effects.filter(a=>a.life>0)
  }
@@ -297,6 +361,11 @@
    '<p>'+(profile.levels[4]?'长按传送带或空格连续送件，松开停止送件。':'首盒不计时。')+'每班 '+session.period+' 秒，可以提前收工。工钱能用来升级工具、延长工时。</p>'+
    '<p>用方向键选螺丝，按住空格拧紧，按 P 暂停。</p>'+
    '<small>'+eras[s.i].year+' 年 · '+eras[s.i].cell+'。接线和检测为游戏示意。机器人每交一批也会帮你加一次连击。</small>';
+  if(session.job){
+   const task=J.specs[s.i],e=eras[s.i];
+   $('content').innerHTML='<p><b>'+e.year+' · '+task.product+'</b></p><p>'+task.hint+'。'+task.why+'</p><p>'+
+    (profile.levels[4]?'按住空白处可连续生产。关闭联动可以亲自操作。':'按住空格可辅助完成一批。')+'首批完成后开始计时，每班 '+session.period+' 秒。每批 '+stats(s).qty+' '+e.unit+'，基础工钱 '+short(S.pay(profile))+' 币。每连交 4 批多赚 '+S.combo(4,profile)+' 币，最多加 '+S.combo(12,profile)+' 币。</p><small>虚拟工位示意，请勿拆装现实电池。按 P 继续。</small>'
+  }
   menu.showModal();$('resume').focus({preventScroll:true})
  }
  function pause(){
@@ -320,7 +389,24 @@
  document.addEventListener('visibilitychange',()=>{if(document.hidden)away();else{last=performance.now();kick()}});
  window.addEventListener('blur',away);
  window.addEventListener('resize',size);
+ const pick=$('stationPick');
+ if(preview){
+  $('tryStations').onclick=()=>{
+   $('tree').close();S.finish(session);tour=false;assistEnabled=true;previewStage(0,4);
+   for(const b of document.querySelectorAll('[data-stage]'))b.setAttribute('aria-pressed',String(b.dataset.stage==='0'));
+   connect();canvas.focus({preventScroll:true})
+  };
+  pick.hidden=false;
+  eras.forEach((e,i)=>pick.add(new Option(e.year+' · '+J.specs[i].name,i)));
+  pick.onchange=()=>{
+   const i=Number(pick.value);
+   if(!active||!eras[i]||i===s.i)return;
+   release();S.finish(session);tour=false;loadPreview(i);connect();
+   canvas.focus({preventScroll:true})
+  }
+ }
  function connect(){
+  canvas.style.cursor='';
   profile=s.career.bench;
   if(s.career.floor&&Works.hand(s))Works.mode(s,false);
   $('parallel').hidden=!s.career.floor;session=null;syncAudio();size();start();syncRobot()
@@ -356,7 +442,8 @@
    canvas.focus({preventScroll:true})
   },
   preset(i){
-   tour=false;previewStage(i);connect()
+   const era=s.i;
+   tour=false;assistEnabled=true;previewStage(i,era);connect()
   }
  });
 })();

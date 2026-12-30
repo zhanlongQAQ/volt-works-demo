@@ -128,6 +128,33 @@ body[data-room=bench]{height:100dvh;background:#0b1d1c}
 #tree .treefoot #safety.splitPay{margin:0 2px}
 @media(max-width:680px){#tree .treefoot #factory{min-height:30px}}
 @media(max-height:345px){#tree .treefoot #factory{min-height:24px}}
+#rail:has(#stationPick:not([hidden])) #brand,#benchIcon:has(canvas:not([hidden])) svg{display:none!important}
+#productArt[hidden]{display:none}
+#productArt{width:100%;height:auto;filter:drop-shadow(0 7px 5px #0919167a)}
+#stationPick{font:inherit;font-weight:750;min-width:0;max-width:190px;padding:6px;border:1px solid #548b79;background:#224841;color:#c0ffdf;border-radius:7px;cursor:pointer}
+@media(max-width:640px){
+ #stationPick{padding:5px 2px;flex:1;max-width:149px}
+ #rail:has(#stationPick:not([hidden])) #balance{display:none}
+}
+@media(max-width:400px){
+ #rail:has(#stationPick:not([hidden])) button{padding:6px 4px}
+ #stationPick{font-size:11px}
+}
+#rail #assistBtn[aria-pressed=true],#presets #tryStations{background:#195c50;color:#ddfff2;border-color:#65ccad}
+#rail #assistBtn[hidden]{display:none}
+@media(max-width:680px){
+ #rail:has(#assistBtn:not([hidden])) #brand,#rail:has(#assistBtn:not([hidden])) #balance{display:none!important}
+ #rail:has(#assistBtn:not([hidden])){gap:3px}
+ #rail:has(#assistBtn:not([hidden])) button{font-size:11px;padding-inline:4px}
+}
+@media(max-width:405px){
+ #tree #presets{gap:3px;padding-inline:4px}
+ #tree #presets button{font-size:11px;padding-inline:5px}
+ #tree #tour:before{display:none}
+}
+@media(max-width:360px){
+ #rail:has(#assistBtn:not([hidden])) button{font-size:10px;padding-inline:3px}
+}
 
 
 

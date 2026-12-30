@@ -5,6 +5,7 @@ const key='volt-works.career.2', modal=$('dialog'), fmt=n=>Math.floor(n).toLocal
 const short=n=>{const k=n>=1e12?1e12:n>=1e8?1e8:n>=1e4?1e4:1;return k===1?fmt(n):Number((Math.floor(n/k*100)/100).toFixed(2))+({1e12:'万亿',1e8:'亿',1e4:'万'})[k]};
 const sec=n=>Number(n.toFixed(2))+' 秒',time=n=>Math.floor(n/60)+' 分 '+Math.floor(n%60)+' 秒';
 const rateText=n=>n<100?Number(n.toFixed(2)).toString():short(n);
+const stationParam=new URLSearchParams(location.search).get('station');
 const previewFactory=new URLSearchParams(location.search).get('preview')==='1';
 let s=Career.restore(),audio,blocked=false,written=null;
 if(!previewFactory)try{
@@ -57,14 +58,17 @@ function dispatch(){
  $('research').classList.toggle('learned',!!won);
  $('construction').hidden=floor;$('floor').hidden=!floor;
  put('crumb','／　'+v.e.year+' 年　·　'+(floor?v.e.place:'接线作坊'));
- put('benchCaption','01　'+(p.levels[4]?'长按连装':'手动接线')+'　·　第 '+p.day+' 班');
- put('jobLabel',floor?v.e.device+'接线台':handBoxes?'街角接线台':'第一份订单 · 电话局');
- put('jobValue',!handBoxes&&!floor?'按住两颗螺丝，首盒之后计时 '+BenchSim.period(p)+' 秒。每盒赚 '+BenchSim.pay(p)+' 币。':
+ const job=Stations.specs[s.i];
+ $('productArt').hidden=!s.i;
+ if(s.i&&typeof BenchArt!=='undefined'&&$('productArt').dataset.era!==String(s.i))BenchArt.sample($('productArt'),s.i);
+ put('benchCaption','01　'+(p.levels[4]?'长按连装':s.i?'手动生产':'手动接线')+'　·　第 '+p.day+' 班');
+ put('jobLabel',s.i?job.name:floor?v.e.device+'接线台':handBoxes?'街角接线台':'第一份订单 · 电话局');
+ put('jobValue',s.i?v.e.device+'　·　每批 '+short(v.qty)+v.e.unit+'　+'+short(BenchSim.pay(p))+' 币':!handBoxes&&!floor?'按住两颗螺丝，首盒之后计时 '+BenchSim.period(p)+' 秒。每盒赚 '+BenchSim.pay(p)+' 币。':
   '每班 '+BenchSim.period(p)+' 秒　·　每盒 '+short(BenchSim.pay(p))+' 币　·　累计 '+short(handBoxes)+' 盒');
- put('benchLink',s.finished?'查看结算 →':p.levels[4]?'长按开工 →':handBoxes?'继续接线 →':'开始接线 →');
+ put('benchLink',s.finished?'查看结算 →':p.levels[4]?'长按开工 →':s.i?'进入工位 →':handBoxes?'继续接线 →':'开始接线 →');
  put('upLink','升级树　'+p.levels.reduce((a,b)=>a+b,0)+'/16');
  $('upLink').disabled=s.finished;
- put('floorCaption',Works.hand(s)?'手动操作中 · 进入接线台后机器人接手':'与接线台同时生产 · 交货自动到账');
+ put('floorCaption',Works.hand(s)?'手动操作中 · 进入手动工位后机器人接手':'与手动工位同时生产 · 交货自动到账');
  if(floor)return;
  const eq=Career.equipped(s),enough=s.money>=Career.cost;
  put('goalTool',(eq?'✓ ':'① ')+'装配任意一项工位升级');
@@ -164,14 +168,14 @@ const row=(name,value)=>'<div class="line ledger-line"><span>'+name+'</span><b>'
 function ledger(){
  const v=stats(s);
  dialog(s.finished?'远航成功 · 经营报告':'厂史簿 · 经营账本',
- '<p>从街角的第一节电池，到'+v.e.place+'。</p>'+row('手动线累计',fmt(s.career.handBoxes)+' 盒 · '+fmt(s.career.handCash)+' 币')+row('累计经营收益',fmt(s.profit)+' 币')+row('可用资金',fmt(s.money)+' 币')+row('本厂已交付',fmt(s.count)+' '+v.e.unit)+row('经营时长',time(s.time))+
+ '<p>从街角的第一节电池，到'+v.e.place+'。</p>'+row('手动线累计',fmt(s.career.handBoxes)+' 批 · '+fmt(s.career.handCash)+' 币')+row('累计经营收益',fmt(s.profit)+' 币')+row('可用资金',fmt(s.money)+' 币')+row('本厂已交付',fmt(s.count)+' '+v.e.unit)+row('经营时长',time(s.time))+
  s.plants.map((p,i)=>row(eras[i].year+' '+eras[i].old+' · '+short(p.units)+eras[i].unit,'+'+rateText(p.rate)+' /秒')).join('')+
  '<p>换代后，老厂保留换代时一半的常规产能作为固定收益，每家还给新厂增加 5% 装配速度。新厂需要重新升级设备和渠道。</p><small>常规产能按来单和装配中较慢的一项估计，不含三倍单、手动加速及老厂。合约切换时，未交付的订单交由老厂处理。</small>',
  [['了解本年代',()=>historyCard(s.i)],...(s.finished?[['继续经营轨道港',()=>{s.finished=false;modal.close();save();draw()}]]:[])])
 }
 function settings(){
- dialog('工厂设置','<p>把料盘拖到发亮的送料位，向下扳红色压杆，再向右推绿色推杆装箱。拖动空白处旋转视角，用滚轮或双指缩放。也可以点亮起的部件，或聚焦产线后按空格完成当前一步。建成第二条线后，进接线工位时机器人会接手另一条产线。自动装配升级只缩短机器用时。</p><p>资金按售价扣除成本后结算，每第 8 批利润翻三倍。升级批量从下一批生效。</p><p>'+(previewFactory?'点年份可以直接跳到对应工厂，切换时车间进度重置。':'点年份查看电池故事。')+'查看弹窗或切到后台时，经营暂停。</p><small>'+$('saveText').textContent+'</small>',
- [[s.muted?'开启音效':'关闭音效',()=>{s.muted=!s.muted;wake();sound();save();settings()}],['查看厂史簿',ledger],['重新开始',()=>dialog('重新开始？','<p>本局资金、接线工位升级、工厂、实验和交付记录都会清空。</p>',[['保留当前进度',()=>modal.close()],['确认重开',()=>{const muted=s.muted;s=Career.restore();s.muted=muted;window.dispatchEvent(new Event('labReset'));blocked=false;modal.close();if(previewFactory)loadPreview(0);else{put('saveText','进度自动保存在此浏览器');save(true);init()}},true]]),true]])
+ dialog('工厂设置','<p>把料盘拖到发亮的送料位，向下扳红色压杆，再向右推绿色推杆装箱。拖动空白处旋转视角，用滚轮或双指缩放。也可以点亮起的部件，或聚焦产线后按空格完成当前一步。建成第二条线后，进手动工位时机器人会接手另一条产线。自动装配升级只缩短机器用时。</p><p>资金按售价扣除成本后结算，每第 8 批利润翻三倍。升级批量从下一批生效。</p><p>'+(previewFactory?'点年份可以直接跳到对应工厂，切换时车间进度重置。':'点年份查看电池故事。')+'查看弹窗或切到后台时，经营暂停。</p><small>'+$('saveText').textContent+'</small>',
+ [[s.muted?'开启音效':'关闭音效',()=>{s.muted=!s.muted;wake();sound();save();settings()}],['查看厂史簿',ledger],['重新开始',()=>dialog('重新开始？','<p>本局资金、手动工位升级、工厂、实验和交付记录都会清空。</p>',[['保留当前进度',()=>modal.close()],['确认重开',()=>{const muted=s.muted;s=Career.restore();s.muted=muted;window.dispatchEvent(new Event('labReset'));blocked=false;modal.close();if(previewFactory)loadPreview(0);else{put('saveText','进度自动保存在此浏览器');save(true);init()}},true]]),true]])
 }
 $('close').onclick=()=>modal.close();
 $('log').onclick=$('ledger').onclick=ledger;
@@ -204,13 +208,15 @@ setInterval(()=>{
  }
 },80);
 setInterval(()=>{if(!document.hidden&&!modal.open)save()},5000);
-function previewStage(i){
+function previewStage(i,era=0){
  if(!previewFactory)return;
  const muted=s.muted;
- s=Career.attach(fresh(),{day:[1,5,9][i],levels:[[],[3,3,2,2,1,0,0],BenchSim.max][i]},i!==0);
+ s=Career.attach(fresh(),{day:[1,5,9][i],levels:[[],[3,3,2,2,1,0,0],BenchSim.max][i]},i!==0||era>0);
+ for(let j=0;j<era;j++){s.count=eras[j].goal;advance(s)}
  s.muted=muted;s.money=5000;s.line=i?'auto':'hand';
  if(i===2)s.levels=[4,4,2];
- if(i){s.queue=4;Works.mode(s,false)}
+ if(era){s.count=eras[era].goal-stats(s).qty;s.lot=0;s.work=0;s.auto=true}
+ if(i||era){s.queue=4;Works.mode(s,false)}
  window.dispatchEvent(new Event('labReset'));
  last=performance.now();init()
 }
@@ -231,6 +237,6 @@ if(previewFactory){
  $('previewText').hidden=false;put('previewText','快速试玩 · 不存档　／　开通机器人线后，点年份即可切换车间');
  put('saveText','快速试玩 · 切换年份会重置车间，保留工位等级');
  $('timeline').setAttribute('aria-label','快速切换年代');
- previewStage(1);
- if(!new URLSearchParams(location.search).has('work'))loadPreview(0)
+ if(/^[0-5]$/.test(stationParam)){previewStage(0,+stationParam)}
+ else{previewStage(1);if(!new URLSearchParams(location.search).has('work'))loadPreview(0)}
 }else{init();save()}
