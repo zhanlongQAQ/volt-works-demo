@@ -55,9 +55,17 @@
   v.tool.x=aim.x=L.w*.57;v.tool.y=aim.y=L.cy+L.bw*.175;
   pt=null;focus=null;v.visible=true
  }
+ // 移动端非阻塞样式到达前，溢出的导航可能把 innerWidth 临时撑大。
+ // 以根视口为准，在样式生效后按两条工具栏的实际高度复测。
+ let lastWidth,lastHeight;
  function size(){
   if(!active)return;
-  release();L=A.resize(canvas,innerWidth,Math.max(1,innerHeight-$('rail').offsetHeight-$('parallel').offsetHeight),s.i);home();
+  const root=document.documentElement;
+  const width=root.clientWidth||innerWidth;
+  const height=Math.max(1,(root.clientHeight||innerHeight)-$('rail').offsetHeight-$('parallel').offsetHeight);
+  if(session&&width===lastWidth&&height===lastHeight)return;
+  lastWidth=width;lastHeight=height;
+  release();L=A.resize(canvas,width,height,s.i);home();
   if(session?.job){v.effects=[];A.draw(session,v);return}
   if(session){
    v.arm=null;
@@ -389,6 +397,12 @@
  document.addEventListener('visibilitychange',()=>{if(document.hidden)away();else{last=performance.now();kick()}});
  window.addEventListener('blur',away);
  window.addEventListener('resize',size);
+ window.addEventListener('load',size);
+ for(const sheet of [$('benchCSS'),$('treeCSS')])sheet.addEventListener('load',size);
+ if(window.ResizeObserver){
+  const bounds=new ResizeObserver(size);
+  for(const el of [document.documentElement,$('rail'),$('parallel')])bounds.observe(el)
+ }
  const pick=$('stationPick');
  if(preview){
   $('tryStations').onclick=()=>{
