@@ -54,8 +54,7 @@ $('build').onclick=()=>{if(buildLine())$('floor').scrollIntoView({block:'start'}
 function dispatch(){
  const {bench:p,floor,handBoxes}=s.career,v=stats(s);
  const l=Works.lessons[s.i],won=s.discoveries?.includes(l.id);
- put('currentExp',l.year+' 实验　'+l.title);put('currentGift',(won?'✓ 已启用　':'解锁　')+l.tech+' · '+l.bonus);
- $('research').classList.toggle('learned',!!won);
+ Contracts.render(s,l,won);
  $('construction').hidden=floor;$('floor').hidden=!floor;
  put('crumb','／　'+v.e.year+' 年　·　'+(floor?v.e.place:'接线作坊'));
  const job=Stations.specs[s.i];
@@ -166,6 +165,7 @@ function draw(){
  put('buyer',e.buyer+'　·　'+(busy?'本批 ':'每批 ')+short(s.lot||qty)+' '+e.unit);
  put('product',e.cell+' → '+e.device);
  put('sell','单价 '+short(e.sell));put('cost','成本 '+short(e.cost));put('unit','每'+e.unit+'赚 '+short(unit)+' 币');
+ put('arrivalTitle',s.discoveries?.includes('radio')?'来单 +20%':'新订单');
  put('arrival','待接 '+s.queue+'/5　·　'+(s.queue===5?'订单已满':sec((1-s.arrival)*interval)+'后来单'));
  put('assembly',s.finished?'已完成':manual&&label?'待'+label+'　·　本批 +'+payout+' 币':busy?'本批 +'+payout+'　·　剩 '+sec((1-s.work)*cycle):s.queue?'等待开工':'等待新订单');
  bar('orderBar',s.queue===5?1:s.arrival);bar('workBar',s.work);

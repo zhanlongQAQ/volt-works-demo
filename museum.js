@@ -32,6 +32,7 @@
   $('bay').hidden=!work;$('plant').hidden=!home;
   $('lab').hidden=name!=='silver'||!!$('lab').dataset.flat;$('radioLab').hidden=name!=='radio';
   Science.switchTo(name);
+  if(name==='radio')Contracts.radioReceipt(s);
   put('homeBtn',home?'厂区总览':'← 返回厂区');
   put('crumb',home?'厂区总览':'／　研发室　／　'+(Works.lesson(name)?.device||'接线'));
   $('previewLink').hidden=!home;
@@ -55,6 +56,7 @@
  }
  window.leaveWork=()=>openRoom('factory');
  window.openRoom=openRoom;
+ $('followOrder').onclick=()=>openRoom('radio');
  $('research').onclick=()=>openRoom(topics[s.i]);
  $('benchLink').onclick=()=>openRoom('bench');
  $('upLink').onclick=()=>openRoom('bench',true);
@@ -73,7 +75,9 @@
   if(!topics.includes(e.detail)||!Works.discover(s,e.detail))return;
   update();save();
   const l=Works.lesson(e.detail);
-  toast.textContent='✓ 已启用'+l.tech+'　·　'+l.bonus;
+  if(e.detail==='radio')Contracts.radioReceipt(s);
+  toast.textContent=e.detail==='cell'?'✓ 电话局验收通过 · '+Contracts.terms(s,'cell'):
+   e.detail==='radio'?'✓ 收音机验收通过 · '+Contracts.terms(s,'radio'):'✓ 已启用'+l.tech+'　·　'+l.bonus;
   toast.hidden=false;
   clearTimeout(timer);
   timer=setTimeout(()=>toast.hidden=true,4400);

@@ -36,7 +36,12 @@ const Science=(()=>{
   put('bonusState',got?'✓ 已启用 · 可重复实验':'完成实验，自动启用');
   put('bonusName',row.tech);put('bonusEffect',row.bonus);
   $('nextExp').hidden=!m.won&&!got;
-  put('nextExp',row.i===5?'返回厂区 →':'下一个实验 · '+Works.lessons[row.i+1]?.device+' →')
+  if(key==='cell'){
+   put('bonusState',got?'✓ 电话局已验收 · 合同生效':'电话局试单 · 验证通断后签约');
+   put('bonusName',Contracts.terms(s,'cell'));
+   put('bonusEffect',got?'回路接通，铃能响了。电话局为合格品加价。':'确认接通能响、断开能停，再接通一次。')
+  }
+  put('nextExp',key==='cell'?'1954 试单 · 让收音机响起来 →':row.i===5?'返回厂区 →':'下一个实验 · '+Works.lessons[row.i+1]?.device+' →')
  }
  function cell(){
   const on=m.gate&&m.closed;

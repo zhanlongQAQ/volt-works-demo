@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="./museum.css">
 <link rel="stylesheet" href="./factory3d.css">
 <link rel="stylesheet" href="./career.css">
-<link rel="stylesheet" href="./research.css">
+<link rel="stylesheet" href="./research.css?v=083">
 </head>
 <body data-room="factory">
 <div id="museumNav">
@@ -168,7 +168,10 @@
     <div class="introText"><small id="benchCaption">01　手动接线</small><h2 id="jobLabel">接线工位</h2><p id="jobValue"></p></div>
     <div class="workActions"><button id="benchLink">进入工位 →</button><button id="upLink">工位升级树</button></div>
    </div>
-   <button id="research"><b id="currentExp"></b><span id="currentGift"></span><i>去实验 →</i></button>
+   <div id="ordersDesk">
+    <button id="research"><b id="currentExp"></b><span id="currentGift"></span><i id="expAction">去实验 →</i></button>
+    <button id="followOrder" hidden><b id="followTitle"></b><span id="followTerms"></span><i id="followAction"></i></button>
+   </div>
    <div id="construction">
     <div class="buildText"><small>02　机器人产线</small><h2>开出第二条线</h2><p>你继续操作工位，机器人同时接单、装配、交货。</p></div>
     <div id="buildMeter"><span id="goalTool"></span><span id="goalCash"></span><div class="track"><div id="cashbar"></div></div></div>
@@ -184,7 +187,7 @@
   <div class="order">
    <div class="line"><div><small id="buyer"></small><h2 id="product"></h2></div><button id="history">年代故事 ↗</button></div>
    <div class="receipt"><span id="sell"></span><span id="cost"></span><b id="unit"></b></div>
-   <div class="progress"><div class="line"><b>新订单</b><span id="arrival"></span></div><div class="track"><div id="orderBar"></div></div></div>
+   <div class="progress"><div class="line"><b id="arrivalTitle">新订单</b><span id="arrival"></span></div><div class="track"><div id="orderBar"></div></div></div>
    <div class="progress"><div class="line"><b>装配台</b><span id="assembly"></span></div><div class="track"><div id="workBar"></div></div></div>
    <button id="action"></button>
    <div class="line status"><span id="last"></span><span id="combo"></span></div>
@@ -212,7 +215,7 @@
  </section>
  </div>
  </div>
- <footer><span id="saveText">进度自动保存在此浏览器</span><span>试玩版 0.8.2　·　金额、客户与产能均为游戏设定</span></footer>
+ <footer><span id="saveText">进度自动保存在此浏览器</span><span>试玩版 0.8.3　·　金额、客户与产能均为游戏设定</span></footer>
 </main>
 <dialog id="dialog"><div class="line"><h2 id="heading"></h2><button id="close" aria-label="关闭">×</button></div><div id="body"></div><div id="options"></div></dialog>
 </div>
@@ -227,8 +230,8 @@
  <p>碳锌电池和锂离子电池参考 OpenStax 与美国能源部资料。串并联模型使用四枚相同的理想电芯。2088 年为科幻设定，热电效应参考 NASA 资料。</p><p>其他资料来自氧化银电池技术手册、IEEE Spectrum 的早期晶体管收音机史料，以及 OpenStax 的电化学与电路教材。经营奖励是游戏规则。</p>
  </details>
 </dialog>
-<script src="./engine.js?v=082"></script><script src="./bench-logic.js"></script><script src="./stations.js"></script><script src="./career.js"></script><script src="./art.js"></script><script src="./main.js?v=082"></script>
+<script src="./engine.js?v=082"></script><script src="./bench-logic.js"></script><script src="./stations.js"></script><script src="./career.js"></script><script src="./art.js"></script><script src="./contracts.js"></script><script src="./main.js?v=083"></script>
 <script src="./vendor/three.min.js"></script><script src="./factory3d.js"></script><script src="./station-art.js"></script><script src="./bench-art.js"></script><script src="./tree.js"></script><script src="./bench.js?v=081"></script>
-<script src="./silver.js"></script><script src="./radio.js"></script><script src="./research.js"></script><script src="./museum.js"></script>
+<script src="./silver.js"></script><script src="./radio.js?v=083"></script><script src="./research.js?v=083"></script><script src="./museum.js?v=083"></script>
 </body>
 </html>

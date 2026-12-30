@@ -28,10 +28,10 @@ R.innerHTML=`<style>
 #radioLab .big{font-size:20px;color:#7fffd4}
 #radioLab .win .big,#radioLab .win .ov{color:#ffb347}
 #radioLab .rs{font-weight:700}#radioLab .hint{color:#a8d8cf;font-size:13px}
-</style><div class="w" tabindex="0"><header><b>1954　/　让收音机响起来</b><button class="f">去工厂</button></header>
+</style><div class="w" tabindex="0"><header><b>1954　/　收音机验收</b><button class="f">去工厂</button></header>
 <p class="warn">1954 年，一款口袋收音机用一块 22.5 V 电池。我们用 1.5 V 单元模拟这块电池，忽略内阻。目标电压只用于游戏，请勿用真电池模仿。</p>
 <div class="st"><div class="ov"></div></div><div class="pn">
-<label>串联节数 <b class="nn"></b><input type="range" min="1" max="${M}" class="sl" aria-label="串联节数"></label>
+<div id="radioDeal" role="status"></div><label>串联节数 <b class="nn"></b><input type="range" min="1" max="${M}" class="sl" aria-label="串联节数"></label>
 <div class="cells" aria-label="电池朝向，点击翻转"></div><div class="eq"></div><div class="rs"></div><div class="hint"></div>
 <small>键盘：←→ 选择 · 空格/回车 翻转 · ↑↓ 节数 · R 重玩</small><button class="re">↺ 重玩</button></div></div>`;
 const q=s=>R.querySelector(s),W=q('.w'),st=q('.st'),sl=q('.sl'),cb=q('.cells');
