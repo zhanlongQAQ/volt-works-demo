@@ -7,7 +7,7 @@
 <link rel="icon" href="./bolt.svg">
 <link id="benchCSS" rel="stylesheet" href="./bench.css" media="not all">
 <link id="treeCSS" rel="stylesheet" href="./tree.css" media="not all">
-<link id="plantCSS" rel="stylesheet" href="./style.css">
+<link id="plantCSS" rel="stylesheet" href="./style.css?v=082">
 <link rel="stylesheet" href="./museum.css">
 <link rel="stylesheet" href="./factory3d.css">
 <link rel="stylesheet" href="./career.css">
@@ -198,14 +198,21 @@
   </div>
   <div class="shop">
    <div class="line"><h2>经营升级</h2><small id="income"></small></div>
-   <p id="hint"></p>
+   <div class="capacity">
+    <div class="line"><b id="limitName" tabindex="-1"></b><small>每批用时</small></div>
+    <div class="pace" id="ordersPace">来单<i><em></em></i><strong></strong></div>
+    <div class="pace" id="machinePace">装配<i><em></em></i><strong></strong></div>
+    <div id="whySlow"></div>
+   </div>
+   <p id="hint" role="status" aria-live="polite"></p>
    <div id="upgrades"></div>
+   <small id="scope"></small>
    <div class="line foot"><span id="past"></span><button id="log">查看账本 →</button></div>
   </div>
  </section>
  </div>
  </div>
- <footer><span id="saveText">进度自动保存在此浏览器</span><span>试玩版 0.8.1　·　金额、客户与产能均为游戏设定</span></footer>
+ <footer><span id="saveText">进度自动保存在此浏览器</span><span>试玩版 0.8.2　·　金额、客户与产能均为游戏设定</span></footer>
 </main>
 <dialog id="dialog"><div class="line"><h2 id="heading"></h2><button id="close" aria-label="关闭">×</button></div><div id="body"></div><div id="options"></div></dialog>
 </div>
@@ -220,7 +227,7 @@
  <p>碳锌电池和锂离子电池参考 OpenStax 与美国能源部资料。串并联模型使用四枚相同的理想电芯。2088 年为科幻设定，热电效应参考 NASA 资料。</p><p>其他资料来自氧化银电池技术手册、IEEE Spectrum 的早期晶体管收音机史料，以及 OpenStax 的电化学与电路教材。经营奖励是游戏规则。</p>
  </details>
 </dialog>
-<script src="./engine.js"></script><script src="./bench-logic.js"></script><script src="./stations.js"></script><script src="./career.js"></script><script src="./art.js"></script><script src="./main.js"></script>
+<script src="./engine.js?v=082"></script><script src="./bench-logic.js"></script><script src="./stations.js"></script><script src="./career.js"></script><script src="./art.js"></script><script src="./main.js?v=082"></script>
 <script src="./vendor/three.min.js"></script><script src="./factory3d.js"></script><script src="./station-art.js"></script><script src="./bench-art.js"></script><script src="./tree.js"></script><script src="./bench.js?v=081"></script>
 <script src="./silver.js"></script><script src="./radio.js"></script><script src="./research.js"></script><script src="./museum.js"></script>
 </body>

@@ -93,3 +93,30 @@ dialog .ledger-line{border-top:1px dashed var(--line);padding:10px 0;font-size:1
 .previewBar a{flex:none;color:#fff8df;background:#1d564c;font-weight:bold;border-radius:7px;padding:7px 12px;text-decoration:none}
 .previewBar a:hover{background:#127159}
 @media(max-width:520px){.previewBar{font-size:12px;padding:5px 8px;margin-top:9px}.previewBar a{padding:7px 8px}}
+/* 车间的两道节拍使用同一时间刻度。 */
+.shop{padding:16px;container-type:inline-size}
+.shop .line{flex-wrap:wrap;gap:4px}
+#income{font-size:14px;font-weight:800;border-radius:5px}
+.capacity{margin-top:10px;border-radius:11px;background:#143e39;color:#f7efd8;padding:10px 13px;font-size:13px;font-variant-numeric:tabular-nums}
+.capacity small{color:#c3ded0;font-size:11px}
+#limitName{color:#ffce78;font-size:15px}
+.pace{display:grid;grid-template-columns:32px 1fr 61px;align-items:center;gap:6px;margin:5px 0}
+.pace i{height:8px;border-radius:3px;background:#0a2826;overflow:hidden}
+.pace em{display:block;height:100%;border-radius:3px;background:repeating-linear-gradient(115deg,#66dcb3 0 7px,#50c69d 7px 10px);transition:width .35s ease}
+.pace strong{text-align:right}
+.slower em{background:repeating-linear-gradient(115deg,#ffc567 0 7px,#efa548 7px 10px)}
+.slower strong{color:#ffcf82}
+#whySlow{border-top:1px solid #427067;padding-top:6px;color:#e1f3e7;font-size:12px}
+.shop #hint{margin:8px 0;min-height:35px;padding:7px 9px;font-size:13px;font-weight:700}
+.shop #hint.purchased{color:#135844;background:#ceefdb}
+.shop .upgrade{display:grid;grid-template-columns:auto 1fr auto;gap:5px 9px;padding:9px 11px;margin-bottom:9px}
+.shop .upgrade small{margin:1px 0}
+.shop .upgrade .symbol{width:32px;height:35px}
+.shop .price{padding:5px 7px;font-size:13px}
+.outlook{display:flex;grid-column:1/-1;align-items:center;justify-content:space-between;padding-top:5px;border-top:1px dashed #bfcab2;color:#14634d;font-size:13px;font-variant-numeric:tabular-nums}
+.outlook b{background:#d8edd9;border-radius:5px;min-width:58px;padding:1px 6px;text-align:center}
+.flat .outlook{color:#87451c}.flat .outlook b{background:#f7e2bc}
+.capped .outlook{display:none}
+#scope{display:block;color:#55665f;font-weight:500;font-size:12px;line-height:1.5}
+@container(max-width:310px){.shop .upgrade .symbol{display:none}.shop .upgrade{grid-template-columns:1fr auto;gap:5px}.shop .upgrade strong{font-size:14px}.shop h2{font-size:16px}.shop #income{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.shop *{transition:none!important;animation:none!important}.shop button:active:not(:disabled){transform:none}}

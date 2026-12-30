@@ -57,6 +57,17 @@ const stats=s=>{
  const rate=unit*qty/Math.max(interval,cycle);
  return {e,interval,cycle,prior,qty,unit,costs,rate,base};
 };
+// 稳态预测只计算当前车间的普通自动订单，复用实际生产参数，不动在制品和存档。
+function forecast(s,v=stats(s)){
+ const limit=v.interval===v.cycle?'equal':v.interval>v.cycle?'orders':'machine';
+ const after=v.costs.map((cost,k)=>{
+  if(cost===undefined||s.finished)return null;
+  const levels=s.levels.slice();levels[k]++;
+  const next=stats({...s,levels});
+  return {rate:next.rate,gain:(next.rate/v.rate-1)*100,qty:next.qty,interval:next.interval,cycle:next.cycle}
+ });
+ return {limit,after}
+}
 // In hand mode the clock can fill the order queue, but only the workbench may finish an order.
 function hand(s){return s.line==='hand'}
 function unlockAuto(s){
@@ -149,6 +160,6 @@ function valid(s){
  &&s.arrival<1&&s.work<1&&s.queue<=5&&Number.isInteger(s.queue)&&(!s.lot||eras[i].lots.includes(s.lot))
  &&['finished','muted','auto'].every(k=>typeof s[k]==='boolean')&&(!s.finished||i===eras.length-1);
 }
-return {eras,lessons,lesson,hand,mode,station,operate,fresh,stats,step,act,buy,advance,valid,discover};
+return {eras,lessons,lesson,hand,mode,station,operate,fresh,stats,forecast,step,act,buy,advance,valid,discover};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=Works;
